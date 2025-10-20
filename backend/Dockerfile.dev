@@ -3,11 +3,17 @@ FROM node:18-alpine
 # Installer les packages de base nécessaires
 RUN apk add --no-cache \
     texlive \
+    texlive-full \
     texmf-dist \
     texmf-dist-latexextra \
+    texmf-dist-fontsextra \
+    fontconfig \
     py3-pip \
     make \
-    g++
+    g++ \
+    && rm -rf /var/cache/apk/*
+
+ENV TEXMFCACHE=/app/texmf-cache
 
 WORKDIR /app
 

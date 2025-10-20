@@ -3,8 +3,10 @@ FROM node:18-alpine
 # Installer UNIQUEMENT LaTeX de base avec polices essentielles
 RUN apk add --no-cache \
     texlive \
+    texlive-full \
     texmf-dist \
     texmf-dist-latexextra \
+    texmf-dist-fontsextra \
     fontconfig \
     && rm -rf /var/cache/apk/*
 

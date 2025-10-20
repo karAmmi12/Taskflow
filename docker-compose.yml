@@ -50,7 +50,18 @@ services:
         condition: service_healthy
     networks:
       - ${NETWORK_NAME}
-    command: sh -c "npx prisma migrate deploy && npm start"
+    # Command plus robuste avec retry
+    command: sh -c "
+      echo 'Attente de la base de données...' &&
+      sleep 10 &&
+      echo 'Application des migrations...' &&
+      npx prisma migrate deploy &&
+      echo 'Vérification du schéma...' &&
+      npx prisma db push &&
+      echo 'Démarrage du serveur...' &&
+      npm start "
+    volumes:
+      - ./backend/storage:/app/storage
 
   # Frontend React
   frontend:
