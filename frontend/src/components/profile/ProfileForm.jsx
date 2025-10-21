@@ -128,7 +128,7 @@ const ProfileForm = ({ onProfileUpdate }) => {
           <User className="w-6 h-6 text-blue-600 dark:text-blue-400" />
         </div>
         <div>
-          <h2 className="text-xl font-semibold text-slate-900 dark:text-white">
+          <h2 className="text-xl font-semibold text-slate-900 dark:text-slate-900 dark:text-white">
             Mon Profil
           </h2>
           <p className="text-sm text-slate-600 dark:text-slate-400">
@@ -158,7 +158,7 @@ const ProfileForm = ({ onProfileUpdate }) => {
               type="tel"
               value={profile.phone || ''}
               onChange={(e) => setProfile({...profile, phone: e.target.value})}
-              className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-slate-700 dark:text-white"
+              className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-slate-700 dark:text-slate-900 dark:text-white"
             />
           </div>
           <div>
@@ -169,7 +169,7 @@ const ProfileForm = ({ onProfileUpdate }) => {
               type="text"
               value={profile.address || ''}
               onChange={(e) => setProfile({...profile, address: e.target.value})}
-              className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-slate-700 dark:text-white"
+              className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-slate-700 dark:text-slate-900 dark:text-white"
             />
           </div>
           <div>
@@ -181,7 +181,7 @@ const ProfileForm = ({ onProfileUpdate }) => {
               value={profile.linkedin || ''}
               onChange={(e) => setProfile({...profile, linkedin: e.target.value})}
               placeholder="https://linkedin.com/in/votre-profil"
-              className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-slate-700 dark:text-white"
+              className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-slate-700 dark:text-slate-900 dark:text-white"
             />
           </div>
           <div>
@@ -193,7 +193,7 @@ const ProfileForm = ({ onProfileUpdate }) => {
               value={profile.github || ''}
               onChange={(e) => setProfile({...profile, github: e.target.value})}
               placeholder="https://github.com/votre-username"
-              className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-slate-700 dark:text-white"
+              className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-slate-700 dark:text-slate-900 dark:text-white"
             />
           </div>
         </div>
@@ -208,7 +208,7 @@ const ProfileForm = ({ onProfileUpdate }) => {
             onChange={(e) => setProfile({...profile, summary: e.target.value})}
             rows={4}
             placeholder="Décrivez brièvement votre profil professionnel..."
-            className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-slate-700 dark:text-white"
+            className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-slate-700 dark:text-slate-900 dark:text-white"
           />
         </div>
 
@@ -231,7 +231,7 @@ const ProfileForm = ({ onProfileUpdate }) => {
           {profile.experiences.map((exp, index) => (
             <div key={index} className="mb-4 p-4 border border-slate-200 dark:border-slate-600 rounded-lg">
               <div className="flex justify-between items-start mb-3">
-                <h4 className="font-medium text-slate-900 dark:text-white">Expérience {index + 1}</h4>
+                <h4 className="font-medium text-slate-900 dark:text-slate-900 dark:text-white">Expérience {index + 1}</h4>
                 <button
                   type="button"
                   onClick={() => removeExperience(index)}
@@ -247,28 +247,28 @@ const ProfileForm = ({ onProfileUpdate }) => {
                   placeholder="Titre du poste"
                   value={exp.title || ''}
                   onChange={(e) => updateExperience(index, 'title', e.target.value)}
-                  className="px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-slate-700 dark:text-white"
+                  className="px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-slate-700 dark:text-slate-900 dark:text-white"
                 />
                 <input
                   type="text"
                   placeholder="Entreprise"
                   value={exp.company || ''}
                   onChange={(e) => updateExperience(index, 'company', e.target.value)}
-                  className="px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-slate-700 dark:text-white"
+                  className="px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-slate-700 dark:text-slate-900 dark:text-white"
                 />
                 <input
                   type="text"
                   placeholder="Date de début"
                   value={exp.startDate || ''}
                   onChange={(e) => updateExperience(index, 'startDate', e.target.value)}
-                  className="px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-slate-700 dark:text-white"
+                  className="px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-slate-700 dark:text-slate-900 dark:text-white"
                 />
                 <input
                   type="text"
                   placeholder="Date de fin"
                   value={exp.endDate || ''}
                   onChange={(e) => updateExperience(index, 'endDate', e.target.value)}
-                  className="px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-slate-700 dark:text-white"
+                  className="px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-slate-700 dark:text-slate-900 dark:text-white"
                 />
               </div>
               <textarea
@@ -276,7 +276,7 @@ const ProfileForm = ({ onProfileUpdate }) => {
                 value={exp.description || ''}
                 onChange={(e) => updateExperience(index, 'description', e.target.value)}
                 rows={3}
-                className="w-full mt-3 px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-slate-700 dark:text-white"
+                className="w-full mt-3 px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-slate-700 dark:text-slate-900 dark:text-white"
               />
             </div>
           ))}
@@ -292,7 +292,7 @@ const ProfileForm = ({ onProfileUpdate }) => {
             value={skillsInput}
             onChange={handleSkillsChange}
             placeholder="JavaScript, React, Node.js, Python..."
-            className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-slate-700 dark:text-white"
+            className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-slate-700 dark:text-slate-900 dark:text-white"
           />
           {/* Aperçu des compétences */}
           {skillsInput && (
@@ -337,7 +337,7 @@ const ProfileForm = ({ onProfileUpdate }) => {
           {profile.languages.map((lang, index) => (
             <div key={index} className="mb-4 p-4 border border-slate-200 dark:border-slate-600 rounded-lg">
               <div className="flex justify-between items-start mb-3">
-                <h4 className="font-medium text-slate-900 dark:text-white">Langue {index + 1}</h4>
+                <h4 className="font-medium text-slate-900 dark:text-slate-900 dark:text-white">Langue {index + 1}</h4>
                 <button
                   type="button"
                   onClick={() => setProfile({
@@ -360,7 +360,7 @@ const ProfileForm = ({ onProfileUpdate }) => {
                     newLanguages[index] = { ...newLanguages[index], language: e.target.value };
                     setProfile({ ...profile, languages: newLanguages });
                   }}
-                  className="px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-slate-700 dark:text-white"
+                  className="px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-slate-700 dark:text-slate-900 dark:text-white"
                 />
                 <select
                   value={lang.level || ''}
@@ -369,7 +369,7 @@ const ProfileForm = ({ onProfileUpdate }) => {
                     newLanguages[index] = { ...newLanguages[index], level: e.target.value };
                     setProfile({ ...profile, languages: newLanguages });
                   }}
-                  className="px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-slate-700 dark:text-white"
+                  className="px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-slate-700 dark:text-slate-900 dark:text-white"
                 >
                   <option value="">Niveau</option>
                   <option value="Débutant">Débutant</option>
@@ -387,7 +387,7 @@ const ProfileForm = ({ onProfileUpdate }) => {
                     newLanguages[index] = { ...newLanguages[index], comment: e.target.value };
                     setProfile({ ...profile, languages: newLanguages });
                   }}
-                  className="px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-slate-700 dark:text-white"
+                  className="px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-slate-700 dark:text-slate-900 dark:text-white"
                 />
               </div>
             </div>
@@ -404,7 +404,7 @@ const ProfileForm = ({ onProfileUpdate }) => {
             value={hobbiesInput}
             onChange={handleHobbiesChange}
             placeholder="Sport, Lecture, Musique, Voyage..."
-            className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-slate-700 dark:text-white"
+            className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-slate-700 dark:text-slate-900 dark:text-white"
           />
           {/* Aperçu des centres d'intérêt */}
           {hobbiesInput && (
@@ -449,7 +449,7 @@ const ProfileForm = ({ onProfileUpdate }) => {
           {profile.education.map((edu, index) => (
             <div key={index} className="mb-4 p-4 border border-slate-200 dark:border-slate-600 rounded-lg">
               <div className="flex justify-between items-start mb-3">
-                <h4 className="font-medium text-slate-900 dark:text-white">Formation {index + 1}</h4>
+                <h4 className="font-medium text-slate-900 dark:text-slate-900 dark:text-white">Formation {index + 1}</h4>
                 <button
                   type="button"
                   onClick={() => setProfile({
@@ -472,7 +472,7 @@ const ProfileForm = ({ onProfileUpdate }) => {
                     newEducation[index] = { ...newEducation[index], degree: e.target.value };
                     setProfile({ ...profile, education: newEducation });
                   }}
-                  className="px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-slate-700 dark:text-white"
+                  className="px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-slate-700 dark:text-slate-900 dark:text-white"
                 />
                 <input
                   type="text"
@@ -483,7 +483,7 @@ const ProfileForm = ({ onProfileUpdate }) => {
                     newEducation[index] = { ...newEducation[index], institution: e.target.value };
                     setProfile({ ...profile, education: newEducation });
                   }}
-                  className="px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-slate-700 dark:text-white"
+                  className="px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-slate-700 dark:text-slate-900 dark:text-white"
                 />
                 <input
                   type="text"
@@ -494,7 +494,7 @@ const ProfileForm = ({ onProfileUpdate }) => {
                     newEducation[index] = { ...newEducation[index], year: e.target.value };
                     setProfile({ ...profile, education: newEducation });
                   }}
-                  className="px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-slate-700 dark:text-white"
+                  className="px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-slate-700 dark:text-slate-900 dark:text-white"
                 />
                 <input
                   type="text"
@@ -505,7 +505,7 @@ const ProfileForm = ({ onProfileUpdate }) => {
                     newEducation[index] = { ...newEducation[index], description: e.target.value };
                     setProfile({ ...profile, education: newEducation });
                   }}
-                  className="px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-slate-700 dark:text-white"
+                  className="px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 dark:bg-slate-700 dark:text-slate-900 dark:text-white"
                 />
               </div>
             </div>
@@ -515,7 +515,7 @@ const ProfileForm = ({ onProfileUpdate }) => {
         <button
           type="submit"
           disabled={loading}
-          className="w-full flex items-center justify-center space-x-2 px-6 py-3 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white rounded-lg transition-colors"
+          className="w-full flex items-center justify-center space-x-2 px-6 py-3 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-slate-900 dark:text-white rounded-lg transition-colors"
         >
           {loading ? (
             <>

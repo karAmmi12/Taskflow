@@ -183,7 +183,7 @@ const CoverLetterGenerator = ({ userProfile, onDocumentGenerated, aiEnabled }) =
           <Mail className="w-6 h-6 text-green-600 dark:text-green-400" />
         </div>
         <div>
-          <h2 className="text-xl font-semibold text-slate-900 dark:text-white">
+          <h2 className="text-xl font-semibold text-slate-900 dark:text-slate-900 dark:text-white">
             Générateur de Lettre de Motivation
           </h2>
           <p className="text-sm text-slate-600 dark:text-slate-400 flex items-center space-x-2">
@@ -240,7 +240,7 @@ const CoverLetterGenerator = ({ userProfile, onDocumentGenerated, aiEnabled }) =
       {/* Sélection d'offres */}
       {!manualMode && (
         <div className="mb-6">
-          <h3 className="font-medium text-slate-900 dark:text-white mb-4">
+          <h3 className="font-medium text-slate-900 dark:text-slate-900 dark:text-white mb-4">
             Sélectionner une offre d'emploi
           </h3>
           
@@ -273,7 +273,7 @@ const CoverLetterGenerator = ({ userProfile, onDocumentGenerated, aiEnabled }) =
                 >
                   <div className="flex items-start justify-between">
                     <div className="flex-1">
-                      <h4 className="font-medium text-slate-900 dark:text-white text-sm">
+                      <h4 className="font-medium text-slate-900 dark:text-slate-900 dark:text-white text-sm">
                         {offer.title}
                       </h4>
                       <p className="text-slate-600 dark:text-slate-400 text-sm">
@@ -323,7 +323,7 @@ const CoverLetterGenerator = ({ userProfile, onDocumentGenerated, aiEnabled }) =
       {/* Saisie manuelle */}
       {manualMode && (
         <div className="mb-6 space-y-4">
-          <h3 className="font-medium text-slate-900 dark:text-white">
+          <h3 className="font-medium text-slate-900 dark:text-slate-900 dark:text-white">
             Informations sur l'offre d'emploi
           </h3>
           
@@ -337,7 +337,7 @@ const CoverLetterGenerator = ({ userProfile, onDocumentGenerated, aiEnabled }) =
                 value={manualJobOffer.title}
                 onChange={(e) => handleManualJobOfferChange('title', e.target.value)}
                 placeholder="Ex: Développeur Full Stack"
-                className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-green-500 dark:bg-slate-700 dark:text-white"
+                className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-green-500 dark:bg-slate-700 dark:text-slate-900 dark:text-white"
                 required
               />
             </div>
@@ -351,7 +351,7 @@ const CoverLetterGenerator = ({ userProfile, onDocumentGenerated, aiEnabled }) =
                 value={manualJobOffer.company}
                 onChange={(e) => handleManualJobOfferChange('company', e.target.value)}
                 placeholder="Ex: Google France"
-                className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-green-500 dark:bg-slate-700 dark:text-white"
+                className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-green-500 dark:bg-slate-700 dark:text-slate-900 dark:text-white"
                 required
               />
             </div>
@@ -366,7 +366,7 @@ const CoverLetterGenerator = ({ userProfile, onDocumentGenerated, aiEnabled }) =
               value={manualJobOffer.location}
               onChange={(e) => handleManualJobOfferChange('location', e.target.value)}
               placeholder="Ex: Paris, Télétravail"
-              className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-green-500 dark:bg-slate-700 dark:text-white"
+              className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-green-500 dark:bg-slate-700 dark:text-slate-900 dark:text-white"
             />
           </div>
         </div>
@@ -441,7 +441,7 @@ const CoverLetterGenerator = ({ userProfile, onDocumentGenerated, aiEnabled }) =
       <button
         onClick={handleGenerate}
         disabled={isGenerating || !isFormValid()}
-        className="w-full flex items-center justify-center space-x-2 px-6 py-4 bg-gradient-to-r from-green-600 to-blue-600 hover:from-green-700 hover:to-blue-700 disabled:from-green-400 disabled:to-blue-400 text-white rounded-lg transition-all font-medium"
+        className="w-full flex items-center justify-center space-x-2 px-6 py-4 bg-gradient-to-r from-green-600 to-blue-600 hover:from-green-700 hover:to-blue-700 disabled:from-green-400 disabled:to-blue-400 text-slate-900 dark:text-white rounded-lg transition-all font-medium"
       >
         {isGenerating ? (
           <>

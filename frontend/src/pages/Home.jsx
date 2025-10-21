@@ -245,13 +245,13 @@ const Home = () => {
   const personalizedTips = getPersonalizedTips();
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-900 dark:text-white">
       <Navbar />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header de bienvenue amélioré */}
         <div className="mb-8">
-          <div className="bg-gradient-to-r from-primary-500 to-primary-600 rounded-2xl p-8 text-white relative overflow-hidden">
+          <div className="bg-gradient-to-r from-primary-500 to-primary-600 rounded-2xl p-8 text-slate-900 dark:text-white relative overflow-hidden">
             {/* Motif de fond décoratif */}
             <div className="absolute top-0 right-0 w-64 h-64 opacity-10">
               <div className="w-full h-full bg-white rounded-full transform translate-x-32 -translate-y-32"></div>
@@ -292,7 +292,7 @@ const Home = () => {
 
         {/* Actions rapides */}
         <div className="mb-8">
-          <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-6">
+          <h2 className="text-2xl font-bold text-slate-900 dark:text-slate-900 dark:text-white mb-6">
             Actions rapides
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
@@ -306,18 +306,18 @@ const Home = () => {
                 >
                   {/* Badge */}
                   {action.badge && (
-                    <div className="absolute -top-2 -right-2 bg-red-500 text-white text-xs font-bold rounded-full px-2 py-1 min-w-[24px] text-center">
+                    <div className="absolute -top-2 -right-2 bg-red-500 text-slate-900 dark:text-white text-xs font-bold rounded-full px-2 py-1 min-w-[24px] text-center">
                       {action.badge}
                     </div>
                   )}
                   
                   <div className="flex items-center justify-between mb-4">
                     <div className={`p-3 rounded-lg ${action.color}`}>
-                      <Icon className="w-6 h-6 text-white" />
+                      <Icon className="w-6 h-6 text-slate-900 dark:text-white" />
                     </div>
                     <ArrowRight className="w-5 h-5 text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-300 transition-colors" />
                   </div>
-                  <h3 className="font-semibold text-slate-900 dark:text-white mb-2">
+                  <h3 className="font-semibold text-slate-900 dark:text-slate-900 dark:text-white mb-2">
                     {action.title}
                   </h3>
                   <p className="text-sm text-slate-600 dark:text-slate-400 mb-3">
@@ -336,7 +336,7 @@ const Home = () => {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
           {/* Résumé de l'activité */}
           <div className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-sm border border-slate-200 dark:border-slate-700">
-            <h3 className="text-xl font-semibold text-slate-900 dark:text-white mb-4">
+            <h3 className="text-xl font-semibold text-slate-900 dark:text-slate-900 dark:text-white mb-4">
               📊 Résumé de votre activité
             </h3>
             <div className="space-y-4">
@@ -361,7 +361,7 @@ const Home = () => {
 
           {/* Conseils personnalisés */}
           <div className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-sm border border-slate-200 dark:border-slate-700">
-            <h3 className="text-xl font-semibold text-slate-900 dark:text-white mb-4">
+            <h3 className="text-xl font-semibold text-slate-900 dark:text-slate-900 dark:text-white mb-4">
               💡 Conseils personnalisés
             </h3>
             <div className="space-y-3">
@@ -389,7 +389,7 @@ const Home = () => {
 
         {/* Section état du système */}
         <div className="mt-8 bg-white dark:bg-slate-800 rounded-xl p-6 shadow-sm border border-slate-200 dark:border-slate-700">
-          <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-4">
+          <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-900 dark:text-white mb-4">
             🔧 État du système
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">

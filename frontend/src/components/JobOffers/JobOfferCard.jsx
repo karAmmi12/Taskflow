@@ -60,7 +60,7 @@ const JobOfferCard = ({ offer, onUpdateStatus, onDelete }) => {
               </span>
             )}
           </div>
-          <h3 className="font-semibold text-slate-900 dark:text-white text-lg mb-1">
+          <h3 className="font-semibold text-slate-900 dark:text-slate-900 dark:text-white text-lg mb-1">
             {offer.title}
           </h3>
           <p className="text-slate-600 dark:text-slate-400 mb-1">{offer.company}</p>

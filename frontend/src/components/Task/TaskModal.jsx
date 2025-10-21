@@ -77,7 +77,7 @@ const TaskModal = ({ isOpen, onClose, onSubmit, task, loading }) => {
         <div className="relative bg-white dark:bg-slate-800 rounded-xl shadow-xl w-full max-w-lg p-6">
           {/* Header */}
           <div className="flex items-center justify-between mb-6">
-            <h2 className="text-2xl font-bold text-slate-900 dark:text-white">
+            <h2 className="text-2xl font-bold text-slate-900 dark:text-slate-900 dark:text-white">
               {task ? 'Modifier la tâche' : 'Nouvelle tâche'}
             </h2>
             <button
@@ -101,7 +101,7 @@ const TaskModal = ({ isOpen, onClose, onSubmit, task, loading }) => {
                 value={formData.title}
                 onChange={handleChange}
                 required
-                className="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all text-slate-900 dark:text-white"
+                className="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all text-slate-900 dark:text-slate-900 dark:text-white"
                 placeholder="Ex: Finir le projet..."
               />
             </div>
@@ -116,7 +116,7 @@ const TaskModal = ({ isOpen, onClose, onSubmit, task, loading }) => {
                 value={formData.description}
                 onChange={handleChange}
                 rows={3}
-                className="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all text-slate-900 dark:text-white resize-none"
+                className="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all text-slate-900 dark:text-slate-900 dark:text-white resize-none"
                 placeholder="Ajouter une description..."
               />
             </div>
@@ -131,7 +131,7 @@ const TaskModal = ({ isOpen, onClose, onSubmit, task, loading }) => {
                   name="status"
                   value={formData.status}
                   onChange={handleChange}
-                  className="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all text-slate-900 dark:text-white"
+                  className="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all text-slate-900 dark:text-slate-900 dark:text-white"
                 >
                   <option value="todo">À faire</option>
                   <option value="in_progress">En cours</option>
@@ -147,7 +147,7 @@ const TaskModal = ({ isOpen, onClose, onSubmit, task, loading }) => {
                   name="priority"
                   value={formData.priority}
                   onChange={handleChange}
-                  className="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all text-slate-900 dark:text-white"
+                  className="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all text-slate-900 dark:text-slate-900 dark:text-white"
                 >
                   <option value="low">Basse</option>
                   <option value="medium">Moyenne</option>
@@ -166,7 +166,7 @@ const TaskModal = ({ isOpen, onClose, onSubmit, task, loading }) => {
                 name="dueDate"
                 value={formData.dueDate}
                 onChange={handleChange}
-                className="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all text-slate-900 dark:text-white"
+                className="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all text-slate-900 dark:text-slate-900 dark:text-white"
               />
             </div>
 
@@ -181,13 +181,13 @@ const TaskModal = ({ isOpen, onClose, onSubmit, task, loading }) => {
                   value={tagInput}
                   onChange={(e) => setTagInput(e.target.value)}
                   onKeyPress={(e) => e.key === 'Enter' && (e.preventDefault(), handleAddTag())}
-                  className="flex-1 px-4 py-2.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all text-slate-900 dark:text-white"
+                  className="flex-1 px-4 py-2.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all text-slate-900 dark:text-slate-900 dark:text-white"
                   placeholder="Ajouter un tag..."
                 />
                 <button
                   type="button"
                   onClick={handleAddTag}
-                  className="px-4 py-2.5 bg-primary-500 hover:bg-primary-600 text-white rounded-lg transition-colors"
+                  className="px-4 py-2.5 bg-primary-500 hover:bg-primary-600 text-slate-900 dark:text-white rounded-lg transition-colors"
                 >
                   <Plus className="w-5 h-5" />
                 </button>
@@ -224,7 +224,7 @@ const TaskModal = ({ isOpen, onClose, onSubmit, task, loading }) => {
               <button
                 type="submit"
                 disabled={loading}
-                className="flex-1 px-4 py-2.5 bg-primary-500 hover:bg-primary-600 disabled:bg-primary-300 text-white font-medium rounded-lg transition-colors"
+                className="flex-1 px-4 py-2.5 bg-primary-500 hover:bg-primary-600 disabled:bg-primary-300 text-slate-900 dark:text-white font-medium rounded-lg transition-colors"
               >
                 {loading ? 'Enregistrement...' : task ? 'Modifier' : 'Créer'}
               </button>

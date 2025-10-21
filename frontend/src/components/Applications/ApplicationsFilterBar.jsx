@@ -14,7 +14,7 @@ const ApplicationsFilterBar = ({ filters, onFilterChange, onReset, onNewApplicat
               value={filters.search}
               onChange={(e) => onFilterChange({ search: e.target.value })}
               placeholder="Rechercher une candidature..."
-              className="w-full pl-12 pr-4 py-2.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all text-slate-900 dark:text-white"
+              className="w-full pl-12 pr-4 py-2.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all text-slate-900 dark:text-slate-900 dark:text-white"
             />
           </div>
 
@@ -24,7 +24,7 @@ const ApplicationsFilterBar = ({ filters, onFilterChange, onReset, onNewApplicat
             onChange={(e) =>
               onFilterChange({ status: e.target.value || null })
             }
-            className="px-4 py-2.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all text-slate-900 dark:text-white"
+            className="px-4 py-2.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all text-slate-900 dark:text-slate-900 dark:text-white"
           >
             <option value="">Tous les statuts</option>
             <option value="applied">Candidature envoyée</option>
@@ -39,7 +39,7 @@ const ApplicationsFilterBar = ({ filters, onFilterChange, onReset, onNewApplicat
             onChange={(e) =>
               onFilterChange({ type: e.target.value || null })
             }
-            className="px-4 py-2.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all text-slate-900 dark:text-white"
+            className="px-4 py-2.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all text-slate-900 dark:text-slate-900 dark:text-white"
           >
             <option value="">Tous les types</option>
             <option value="stage">Stage</option>
@@ -64,7 +64,7 @@ const ApplicationsFilterBar = ({ filters, onFilterChange, onReset, onNewApplicat
             <div className="flex items-center space-x-2">
               <BarChart3 className="w-4 h-4 text-slate-500" />
               <span className="text-sm text-slate-600 dark:text-slate-400">
-                Total: <strong className="text-slate-900 dark:text-white">{stats.total}</strong>
+                Total: <strong className="text-slate-900 dark:text-slate-900 dark:text-white">{stats.total}</strong>
               </span>
             </div>
           </div>
@@ -72,7 +72,7 @@ const ApplicationsFilterBar = ({ filters, onFilterChange, onReset, onNewApplicat
           {/* New Application Button */}
           <button
             onClick={onNewApplication}
-            className="flex items-center space-x-2 px-4 py-2.5 bg-primary-500 hover:bg-primary-600 text-white rounded-lg transition-colors whitespace-nowrap"
+            className="flex items-center space-x-2 px-4 py-2.5 bg-primary-500 hover:bg-primary-600 text-slate-900 dark:text-white rounded-lg transition-colors whitespace-nowrap"
           >
             <Plus className="w-5 h-5" />
             <span>Nouvelle candidature</span>

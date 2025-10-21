@@ -30,7 +30,7 @@ const JobAlertFilterBar = ({
               value={filters.search}
               onChange={handleSearchChange}
               placeholder="Rechercher une alerte..."
-              className="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all text-slate-900 dark:text-white"
+              className="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all text-slate-900 dark:text-slate-900 dark:text-white"
             />
           </div>
 
@@ -90,7 +90,7 @@ const JobAlertFilterBar = ({
             <div className="flex items-center space-x-2">
               <BarChart3 className="w-4 h-4 text-slate-500" />
               <span className="text-sm text-slate-600 dark:text-slate-400">
-                Total: <strong className="text-slate-900 dark:text-white">{stats.total}</strong>
+                Total: <strong className="text-slate-900 dark:text-slate-900 dark:text-white">{stats.total}</strong>
               </span>
             </div>
             
@@ -109,7 +109,7 @@ const JobAlertFilterBar = ({
           {/* New Alert Button */}
           <button
             onClick={onNewAlert}
-            className="flex items-center space-x-2 px-4 py-2.5 bg-primary-500 hover:bg-primary-600 text-white rounded-lg transition-colors whitespace-nowrap"
+            className="flex items-center space-x-2 px-4 py-2.5 bg-primary-500 hover:bg-primary-600 text-slate-900 dark:text-white rounded-lg transition-colors whitespace-nowrap"
           >
             <Plus className="w-5 h-5" />
             <span>Nouvelle alerte</span>

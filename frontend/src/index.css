@@ -1,16 +1,25 @@
 @import "tailwindcss";
 
-
-
-body {
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
-  background-color: #f8fafc;
-  color: #1e293b;
+/* Classes utilitaires pour boutons - utiliser les couleurs Tailwind existantes */
+.btn-primary {
+  @apply bg-blue-500 hover:bg-blue-600 disabled:bg-blue-300 text-white dark:text-white transition-colors rounded-lg px-4 py-2;
 }
 
-body.dark {
-  background-color: #0f172a;
-  color: #f1f5f9;
+.btn-danger {
+  @apply bg-red-500 hover:bg-red-600 disabled:bg-red-300 text-white dark:text-white transition-colors rounded-lg px-4 py-2;
+}
+
+.btn-success {
+  @apply bg-green-500 hover:bg-green-600 disabled:bg-green-300 text-white dark:text-white transition-colors rounded-lg px-4 py-2;
+}
+
+.btn-secondary {
+  @apply bg-slate-500 hover:bg-slate-600 disabled:bg-slate-300 text-white dark:text-white transition-colors rounded-lg px-4 py-2;
+}
+
+/* Input styles */
+.form-input {
+  @apply w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 bg-white dark:bg-slate-700 text-slate-900 dark:text-white placeholder-slate-400;
 }
 
 /* Scrollbar custom */
@@ -32,10 +41,30 @@ body.dark {
   background: #94a3b8;
 }
 
-body.dark ::-webkit-scrollbar-thumb {
+.dark ::-webkit-scrollbar-thumb {
   background: #475569;
 }
 
-body.dark ::-webkit-scrollbar-thumb:hover {
+.dark ::-webkit-scrollbar-thumb:hover {
   background: #64748b;
+}
+
+/* Body styles par défaut */
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+/* Mode sombre */
+.dark {
+  color-scheme: dark;
+}
+
+/* Assurer la visibilité du texte */
+.light-mode-text {
+  color: #1e293b !important;
+}
+
+.dark .light-mode-text {
+  color: #f1f5f9 !important;
 }

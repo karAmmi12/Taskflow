@@ -13,7 +13,7 @@ const KanbanColumn = ({ id, title, tasks, color, onEdit, onDelete }) => {
       <div className="flex items-center justify-between mb-4 px-1">
         <div className="flex items-center space-x-2">
           <div className={`w-3 h-3 rounded-full ${color}`}></div>
-          <h2 className="font-semibold text-slate-900 dark:text-white">
+          <h2 className="font-semibold text-slate-900 dark:text-slate-900 dark:text-white">
             {title}
           </h2>
           <span className="px-2 py-0.5 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-400 text-sm rounded-full">

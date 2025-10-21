@@ -139,7 +139,7 @@ const JobAlertModal = ({ isOpen, onClose, onSubmit, alert }) => {
               <div className="p-2 bg-primary-100 dark:bg-primary-900/20 rounded-lg">
                 <Bell className="w-6 h-6 text-primary-600 dark:text-primary-400" />
               </div>
-              <h2 className="text-2xl font-bold text-slate-900 dark:text-white">
+              <h2 className="text-2xl font-bold text-slate-900 dark:text-slate-900 dark:text-white">
                 {alert ? 'Modifier l\'alerte' : 'Nouvelle alerte emploi'}
               </h2>
             </div>
@@ -165,7 +165,7 @@ const JobAlertModal = ({ isOpen, onClose, onSubmit, alert }) => {
                   value={formData.title}
                   onChange={handleChange}
                   required
-                  className="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all text-slate-900 dark:text-white"
+                  className="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all text-slate-900 dark:text-slate-900 dark:text-white"
                   placeholder="Ex: Développeur Frontend React"
                 />
               </div>
@@ -182,13 +182,13 @@ const JobAlertModal = ({ isOpen, onClose, onSubmit, alert }) => {
                   value={keywordInput}
                   onChange={(e) => setKeywordInput(e.target.value)}
                   onKeyPress={handleKeywordInputKeyPress}
-                  className="flex-1 px-4 py-2.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all text-slate-900 dark:text-white"
+                  className="flex-1 px-4 py-2.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all text-slate-900 dark:text-slate-900 dark:text-white"
                   placeholder="Ajouter un mot-clé..."
                 />
                 <button
                   type="button"
                   onClick={handleAddKeyword}
-                  className="px-4 py-2.5 bg-primary-500 hover:bg-primary-600 text-white rounded-lg transition-colors"
+                  className="px-4 py-2.5 bg-primary-500 hover:bg-primary-600 text-slate-900 dark:text-white rounded-lg transition-colors"
                 >
                   <Plus className="w-5 h-5" />
                 </button>
@@ -224,7 +224,7 @@ const JobAlertModal = ({ isOpen, onClose, onSubmit, alert }) => {
                   name="location"
                   value={formData.location}
                   onChange={handleChange}
-                  className="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all text-slate-900 dark:text-white"
+                  className="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all text-slate-900 dark:text-slate-900 dark:text-white"
                   placeholder="Ex: Paris, Télétravail"
                 />
               </div>
@@ -238,7 +238,7 @@ const JobAlertModal = ({ isOpen, onClose, onSubmit, alert }) => {
                   name="company"
                   value={formData.company}
                   onChange={handleChange}
-                  className="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all text-slate-900 dark:text-white"
+                  className="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all text-slate-900 dark:text-slate-900 dark:text-white"
                   placeholder="Ex: Google, Microsoft"
                 />
               </div>
@@ -255,7 +255,7 @@ const JobAlertModal = ({ isOpen, onClose, onSubmit, alert }) => {
                   name="salary"
                   value={formData.salary}
                   onChange={handleChange}
-                  className="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all text-slate-900 dark:text-white"
+                  className="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all text-slate-900 dark:text-slate-900 dark:text-white"
                   placeholder="Ex: 35k-45k€, Min 30k€"
                 />
               </div>
@@ -268,7 +268,7 @@ const JobAlertModal = ({ isOpen, onClose, onSubmit, alert }) => {
                   name="contract"
                   value={formData.contract}
                   onChange={handleChange}
-                  className="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all text-slate-900 dark:text-white"
+                  className="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all text-slate-900 dark:text-slate-900 dark:text-white"
                 >
                   {contractTypes.map((type) => (
                     <option key={type.value} value={type.value}>
@@ -289,7 +289,7 @@ const JobAlertModal = ({ isOpen, onClose, onSubmit, alert }) => {
                   name="frequency"
                   value={formData.frequency}
                   onChange={handleChange}
-                  className="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all text-slate-900 dark:text-white"
+                  className="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all text-slate-900 dark:text-slate-900 dark:text-white"
                 >
                   <option value="daily">Quotidienne</option>
                   <option value="weekly">Hebdomadaire</option>
@@ -323,7 +323,7 @@ const JobAlertModal = ({ isOpen, onClose, onSubmit, alert }) => {
               </button>
               <button
                 type="submit"
-                className="flex-1 px-4 py-2.5 bg-primary-500 hover:bg-primary-600 text-white font-medium rounded-lg transition-colors"
+                className="flex-1 px-4 py-2.5 bg-primary-500 hover:bg-primary-600 text-slate-900 dark:text-white font-medium rounded-lg transition-colors"
               >
                 {alert ? 'Modifier' : 'Créer l\'alerte'}
               </button>

@@ -54,7 +54,7 @@ const JobAlertCard = ({ alert, onEdit, onDelete, onProcessAlert }) => {
               {alert.active ? 'Active' : 'Inactive'}
             </span>
           </div>
-          <h3 className="font-semibold text-slate-900 dark:text-white text-lg mb-1">
+          <h3 className="font-semibold text-slate-900 dark:text-slate-900 dark:text-white text-lg mb-1">
             {alert.title}
           </h3>
         </div>

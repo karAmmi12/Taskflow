@@ -64,10 +64,10 @@ const ApplicationStats = ({ stats }) => {
           >
             <div className="flex items-center space-x-3">
               <div className={`p-2 rounded-lg ${stat.color}`}>
-                <Icon className="w-4 h-4 text-white" />
+                <Icon className="w-4 h-4 text-slate-900 dark:text-white" />
               </div>
               <div>
-                <p className="text-2xl font-bold text-slate-900 dark:text-white">
+                <p className="text-2xl font-bold text-slate-900 dark:text-slate-900 dark:text-white">
                   {stat.value}
                 </p>
                 <p className={`text-xs ${stat.textColor}`}>

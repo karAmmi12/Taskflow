@@ -42,7 +42,7 @@ const TaskCard = ({ task, onEdit, onDelete }) => {
     >
       {/* Header */}
       <div className="flex items-start justify-between mb-3">
-        <h3 className="font-medium text-slate-900 dark:text-white flex-1 pr-2">
+        <h3 className="font-medium text-slate-900 dark:text-slate-900 dark:text-white flex-1 pr-2">
           {task.title}
         </h3>
         <span

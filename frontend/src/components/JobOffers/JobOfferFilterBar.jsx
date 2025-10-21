@@ -34,7 +34,7 @@ const JobOfferFilterBar = ({
               value={filters.search}
               onChange={handleSearchChange}
               placeholder="Rechercher une offre..."
-              className="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all text-slate-900 dark:text-white"
+              className="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all text-slate-900 dark:text-slate-900 dark:text-white"
             />
           </div>
 
@@ -42,7 +42,7 @@ const JobOfferFilterBar = ({
           <select
             value={filters.source || ''}
             onChange={handleSourceChange}
-            className="px-4 py-2.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all text-slate-900 dark:text-white"
+            className="px-4 py-2.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all text-slate-900 dark:text-slate-900 dark:text-white"
           >
             <option value="">Toutes sources</option>
             <option value="Adzuna">Adzuna</option>
@@ -53,7 +53,7 @@ const JobOfferFilterBar = ({
           <select
             value={filters.isRead === null ? '' : filters.isRead.toString()}
             onChange={handleReadChange}
-            className="px-4 py-2.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all text-slate-900 dark:text-white"
+            className="px-4 py-2.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all text-slate-900 dark:text-slate-900 dark:text-white"
           >
             <option value="">Toutes</option>
             <option value="false">Non lues</option>
@@ -77,7 +77,7 @@ const JobOfferFilterBar = ({
           <div className="flex items-center space-x-2">
             <BarChart3 className="w-4 h-4 text-slate-500" />
             <span className="text-sm text-slate-600 dark:text-slate-400">
-              Total: <strong className="text-slate-900 dark:text-white">{stats.total}</strong>
+              Total: <strong className="text-slate-900 dark:text-slate-900 dark:text-white">{stats.total}</strong>
             </span>
           </div>
           

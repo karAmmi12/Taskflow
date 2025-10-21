@@ -11,9 +11,22 @@ import Applications from './pages/Applications';
 import JobAlerts from './pages/JobAlerts';
 import JobOffers from './pages/JobOffers';
 import Documents from './pages/Documents';
+import { useEffect } from 'react';
 
 function App() {
   const { isAuthenticated } = useAuthStore();
+  useEffect(() => {
+    // S'assurer que les classes par défaut sont appliquées
+    const isDark = localStorage.getItem('darkMode') === 'true';
+    document.documentElement.classList.toggle('dark', isDark);
+    
+    // Appliquer les classes par défaut au body
+    document.body.className = isDark 
+      ? 'dark bg-slate-900 text-white' 
+      : 'bg-slate-50 text-slate-900';
+  }, []);
+
+  
 
   return (
     <Router>

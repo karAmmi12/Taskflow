@@ -2,6 +2,7 @@ import { LogOut, Moon, Sun, CheckSquare, KanbanSquare, Briefcase, Bell, Search, 
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import useAuthStore from '../../store/authStore';
+import Logo from './Logo'
 
 const Navbar = () => {
   const { user, logout } = useAuthStore();
@@ -16,17 +17,22 @@ const Navbar = () => {
     }
   }, []);
 
-  const toggleDarkMode = () => {
-    const newMode = !darkMode;
-    setDarkMode(newMode);
-    localStorage.setItem('darkMode', newMode);
+  // const toggleDarkMode = () => {
+  //   const newMode = !darkMode;
+  //   setDarkMode(newMode);
+  //   localStorage.setItem('darkMode', newMode);
+
+  //   document.documentElement.classList.toggle('dark', newMode);
+  //    document.body.className = newMode 
+  //   ? 'dark bg-slate-900 text-white' 
+  //   : 'bg-slate-50 text-slate-900';
     
-    if (newMode) {
-      document.body.classList.add('dark');
-    } else {
-      document.body.classList.remove('dark');
-    }
-  };
+  //   // if (newMode) {
+  //   //   document.body.classList.add('dark');
+  //   // } else {
+  //   //   document.body.classList.remove('dark');
+  //   // }
+  // };
 
   const navItems = [
     {
@@ -67,11 +73,14 @@ const Navbar = () => {
         <div className="flex justify-between items-center h-16">
           {/* Logo */}
           <div className="flex items-center space-x-8">
-            <Link to="/dashboard" className="flex items-center space-x-3">
+            <Link to="/home" className="flex items-center space-x-3">
               <div className="bg-primary-500 p-2 rounded-lg">
-                <img src="/logo.svg" alt="TaskFlow Logo" className="w-8 h-8" />
+                <Logo
+                  width={32}
+                  height={43}
+                />
               </div>
-              <span className="text-2xl font-bold text-slate-900 dark:text-white">
+              <span className="text-2xl font-bold text-slate-900 dark:text-slate-900 dark:text-white">
                 TaskFlow
               </span>
             </Link>
@@ -103,7 +112,7 @@ const Navbar = () => {
           <div className="flex items-center space-x-4">
             {/* User info */}
             <div className="hidden sm:block text-right">
-              <p className="text-sm font-medium text-slate-900 dark:text-white">
+              <p className="text-sm font-medium text-slate-900 dark:text-slate-900 dark:text-white">
                 {user?.name}
               </p>
               <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -112,7 +121,7 @@ const Navbar = () => {
             </div>
 
             {/* Dark mode toggle */}
-            <button
+            {/* <button
               onClick={toggleDarkMode}
               className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
               aria-label="Toggle dark mode"
@@ -122,12 +131,12 @@ const Navbar = () => {
               ) : (
                 <Moon className="w-5 h-5 text-slate-600" />
               )}
-            </button>
+            </button> */}
 
             {/* Logout button */}
             <button
               onClick={logout}
-              className="flex items-center space-x-2 px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-lg transition-colors"
+              className="flex items-center space-x-2 px-4 py-2 bg-red-500 hover:bg-red-600 text-slate-900 dark:text-white rounded-lg transition-colors"
             >
               <LogOut className="w-4 h-4" />
               <span className="hidden sm:inline">Déconnexion</span>

@@ -134,13 +134,13 @@ const JobAlerts = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-900 dark:text-white">
       <Navbar />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
         <div className="mb-6">
-          <h1 className="text-3xl font-bold text-slate-900 dark:text-white mb-2">
+          <h1 className="text-3xl font-bold text-slate-900 dark:text-slate-900 dark:text-white mb-2">
             Alertes Emploi
           </h1>
           <p className="text-slate-600 dark:text-slate-400">
@@ -185,7 +185,7 @@ const JobAlerts = () => {
           <div className="space-y-8">
             {/* Active Alerts */}
             <div>
-              <h2 className="text-lg font-semibold text-slate-900 dark:text-white mb-4 flex items-center">
+              <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-900 dark:text-white mb-4 flex items-center">
                 <div className="w-3 h-3 rounded-full bg-green-400 mr-2"></div>
                 Alertes actives ({alertsByStatus.active.length})
               </h2>
@@ -210,7 +210,7 @@ const JobAlerts = () => {
 
             {/* Inactive Alerts */}
             <div>
-              <h2 className="text-lg font-semibent text-slate-900 dark:text-white mb-4 flex items-center">
+              <h2 className="text-lg font-semibent text-slate-900 dark:text-slate-900 dark:text-white mb-4 flex items-center">
                 <div className="w-3 h-3 rounded-full bg-slate-400 mr-2"></div>
                 Alertes inactives ({alertsByStatus.inactive.length})
               </h2>

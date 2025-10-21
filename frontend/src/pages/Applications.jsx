@@ -93,13 +93,13 @@ const Applications = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-900 dark:text-white">
       <Navbar />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
         <div className="mb-6">
-          <h1 className="text-3xl font-bold text-slate-900 dark:text-white mb-2">
+          <h1 className="text-3xl font-bold text-slate-900 dark:text-slate-900 dark:text-white mb-2">
             Gestion des Candidatures
           </h1>
           <p className="text-slate-600 dark:text-slate-400">
@@ -135,7 +135,7 @@ const Applications = () => {
           <div className="space-y-8">
             {/* Applied Applications */}
             <div>
-              <h2 className="text-lg font-semibold text-slate-900 dark:text-white mb-4 flex items-center">
+              <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-900 dark:text-white mb-4 flex items-center">
                 <div className="w-3 h-3 rounded-full bg-blue-400 mr-2"></div>
                 Candidatures envoyées ({applicationsByStatus.applied.length})
               </h2>
@@ -158,7 +158,7 @@ const Applications = () => {
 
             {/* Interview Applications */}
             <div>
-              <h2 className="text-lg font-semibold text-slate-900 dark:text-white mb-4 flex items-center">
+              <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-900 dark:text-white mb-4 flex items-center">
                 <div className="w-3 h-3 rounded-full bg-yellow-400 mr-2"></div>
                 Entretiens ({applicationsByStatus.interview.length})
               </h2>
@@ -181,7 +181,7 @@ const Applications = () => {
 
             {/* Accepted Applications */}
             <div>
-              <h2 className="text-lg font-semibold text-slate-900 dark:text-white mb-4 flex items-center">
+              <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-900 dark:text-white mb-4 flex items-center">
                 <div className="w-3 h-3 rounded-full bg-green-400 mr-2"></div>
                 Acceptées ({applicationsByStatus.accepted.length})
               </h2>
@@ -204,7 +204,7 @@ const Applications = () => {
 
             {/* Rejected Applications */}
             <div>
-              <h2 className="text-lg font-semibold text-slate-900 dark:text-white mb-4 flex items-center">
+              <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-900 dark:text-white mb-4 flex items-center">
                 <div className="w-3 h-3 rounded-full bg-red-400 mr-2"></div>
                 Refusées ({applicationsByStatus.rejected.length})
               </h2>

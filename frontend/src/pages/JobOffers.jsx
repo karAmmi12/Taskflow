@@ -68,13 +68,13 @@ const JobOffers = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-900 dark:text-white">
       <Navbar />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
         <div className="mb-6">
-          <h1 className="text-3xl font-bold text-slate-900 dark:text-white mb-2">
+          <h1 className="text-3xl font-bold text-slate-900 dark:text-slate-900 dark:text-white mb-2">
             Offres d'Emploi
           </h1>
           <p className="text-slate-600 dark:text-slate-400">
@@ -112,7 +112,7 @@ const JobOffers = () => {
                 <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
               </svg>
             </div>
-            <h3 className="text-lg font-medium text-slate-900 dark:text-white mb-2">
+            <h3 className="text-lg font-medium text-slate-900 dark:text-slate-900 dark:text-white mb-2">
               Aucune offre trouvée
             </h3>
             <p className="text-slate-600 dark:text-slate-400 mb-4">
@@ -126,7 +126,7 @@ const JobOffers = () => {
           <div className="space-y-8">
             {/* Unread Offers */}
             <div>
-              <h2 className="text-lg font-semibold text-slate-900 dark:text-white mb-4 flex items-center">
+              <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-900 dark:text-white mb-4 flex items-center">
                 <div className="w-3 h-3 rounded-full bg-blue-400 mr-2"></div>
                 Nouvelles offres ({offersByStatus.unread.length})
               </h2>
@@ -149,7 +149,7 @@ const JobOffers = () => {
 
             {/* Saved Offers */}
             <div>
-              <h2 className="text-lg font-semibold text-slate-900 dark:text-white mb-4 flex items-center">
+              <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-900 dark:text-white mb-4 flex items-center">
                 <div className="w-3 h-3 rounded-full bg-yellow-400 mr-2"></div>
                 Favoris ({offersByStatus.saved.length})
               </h2>
@@ -172,7 +172,7 @@ const JobOffers = () => {
 
             {/* Applied Offers */}
             <div>
-              <h2 className="text-lg font-semibold text-slate-900 dark:text-white mb-4 flex items-center">
+              <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-900 dark:text-white mb-4 flex items-center">
                 <div className="w-3 h-3 rounded-full bg-green-400 mr-2"></div>
                 Candidatures envoyées ({offersByStatus.applied.length})
               </h2>
@@ -195,7 +195,7 @@ const JobOffers = () => {
 
             {/* Other Read Offers */}
             <div>
-              <h2 className="text-lg font-semibold text-slate-900 dark:text-white mb-4 flex items-center">
+              <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-900 dark:text-white mb-4 flex items-center">
                 <div className="w-3 h-3 rounded-full bg-slate-400 mr-2"></div>
                 Autres offres lues ({offersByStatus.read.length})
               </h2>

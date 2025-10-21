@@ -124,7 +124,7 @@ const CVGenerator = ({ userProfile, onDocumentGenerated }) => {
           <FileText className="w-6 h-6 text-blue-600 dark:text-blue-400" />
         </div>
         <div>
-          <h2 className="text-xl font-semibold text-slate-900 dark:text-white">
+          <h2 className="text-xl font-semibold text-slate-900 dark:text-slate-900 dark:text-white">
             Générateur de CV Professionnel
           </h2>
           <p className="text-sm text-slate-600 dark:text-slate-400">
@@ -270,7 +270,7 @@ const CVGenerator = ({ userProfile, onDocumentGenerated }) => {
 
       {/* Options avancées */}
       <div className="mb-6 p-4 bg-slate-50 dark:bg-slate-700/50 rounded-lg">
-        <h4 className="font-medium text-slate-900 dark:text-white mb-3">Options avancées</h4>
+        <h4 className="font-medium text-slate-900 dark:text-slate-900 dark:text-white mb-3">Options avancées</h4>
         <div className="space-y-2">
           <label className="flex items-center space-x-2">
             <input
@@ -307,7 +307,7 @@ const CVGenerator = ({ userProfile, onDocumentGenerated }) => {
       <button
         onClick={handleGenerate}
         disabled={isGenerating || !userProfile}
-        className="w-full flex items-center justify-center space-x-2 px-6 py-4 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 disabled:from-blue-400 disabled:to-purple-400 text-white rounded-lg transition-all font-medium"
+        className="w-full flex items-center justify-center space-x-2 px-6 py-4 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 disabled:from-blue-400 disabled:to-purple-400 text-slate-900 dark:text-white rounded-lg transition-all font-medium"
       >
         {isGenerating ? (
           <>

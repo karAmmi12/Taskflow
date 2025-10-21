@@ -42,7 +42,7 @@ const ApplicationCard = ({ application, onEdit, onDelete }) => {
               {application.type}
             </span>
           </div>
-          <h3 className="font-semibold text-slate-900 dark:text-white text-lg mb-1">
+          <h3 className="font-semibold text-slate-900 dark:text-slate-900 dark:text-white text-lg mb-1">
             {application.title}
           </h3>
           <p className="text-slate-600 dark:text-slate-400 font-medium">

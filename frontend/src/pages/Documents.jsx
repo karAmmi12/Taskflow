@@ -182,12 +182,12 @@ const Documents = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-900 dark:text-white">
       <Navbar />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="mb-6">
-          <h1 className="text-3xl font-bold text-slate-900 dark:text-white mb-2">
+          <h1 className="text-3xl font-bold text-slate-900 dark:text-slate-900 dark:text-white mb-2">
             Générateur de Documents Professionnels
           </h1>
           <p className="text-slate-600 dark:text-slate-400">
@@ -203,7 +203,7 @@ const Documents = () => {
                 <CheckCircle className="w-5 h-5 text-green-600 dark:text-green-400" />
               </div>
               <div>
-                <p className="font-medium text-slate-900 dark:text-white flex items-center space-x-2">
+                <p className="font-medium text-slate-900 dark:text-slate-900 dark:text-white flex items-center space-x-2">
                   <span>Système Opérationnel</span>
                   {aiStatus.enabled && (
                     <div className="flex items-center space-x-1">
@@ -340,7 +340,7 @@ const Documents = () => {
             {activeTab === 'history' && (
               <div className="space-y-4">
                 <div className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-sm border border-slate-200 dark:border-slate-700">
-                  <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-4">
+                  <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-900 dark:text-white mb-4">
                     Mes documents générés
                   </h3>
                   
@@ -364,7 +364,7 @@ const Documents = () => {
                           <div className="flex items-center space-x-3">
                             <FileText className="w-5 h-5 text-slate-400" />
                             <div>
-                              <h4 className="font-medium text-slate-900 dark:text-white flex items-center space-x-2">
+                              <h4 className="font-medium text-slate-900 dark:text-slate-900 dark:text-white flex items-center space-x-2">
                                 <span>{doc.filename}</span>
                                 {doc.options?.aiGenerated && (
                                   <Bot className="w-3 h-3 text-blue-500" title="Généré avec IA" />
@@ -416,7 +416,7 @@ const Documents = () => {
             {/* Statut IA */}
             {!aiStatus.loading && (
               <div className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-sm border border-slate-200 dark:border-slate-700">
-                <h3 className="font-semibold text-slate-900 dark:text-white mb-3 flex items-center space-x-2">
+                <h3 className="font-semibold text-slate-900 dark:text-slate-900 dark:text-white mb-3 flex items-center space-x-2">
                   <Bot className="w-5 h-5" />
                   <span>Intelligence Artificielle</span>
                 </h3>
@@ -454,7 +454,7 @@ const Documents = () => {
 
             {/* Offres disponibles */}
             <div className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-sm border border-slate-200 dark:border-slate-700">
-              <h3 className="font-semibold text-slate-900 dark:text-white mb-3 flex items-center space-x-2">
+              <h3 className="font-semibold text-slate-900 dark:text-slate-900 dark:text-white mb-3 flex items-center space-x-2">
                 <Briefcase className="w-5 h-5" />
                 <span>Offres d'emploi</span>
               </h3>
@@ -462,7 +462,7 @@ const Documents = () => {
               <div className="space-y-3">
                 <div className="flex justify-between items-center">
                   <span className="text-sm text-slate-600 dark:text-slate-400">Offres disponibles</span>
-                  <span className="text-sm font-medium text-slate-900 dark:text-white">
+                  <span className="text-sm font-medium text-slate-900 dark:text-slate-900 dark:text-white">
                     {jobOffersCount}
                   </span>
                 </div>
@@ -485,7 +485,7 @@ const Documents = () => {
 
             {/* Profile completeness */}
             <div className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-sm border border-slate-200 dark:border-slate-700">
-              <h3 className="font-semibold text-slate-900 dark:text-white mb-3">
+              <h3 className="font-semibold text-slate-900 dark:text-slate-900 dark:text-white mb-3">
                 Profil utilisateur
               </h3>
               
@@ -493,7 +493,7 @@ const Documents = () => {
                 <div className="space-y-3">
                   <div className="flex justify-between items-center">
                     <span className="text-sm text-slate-600 dark:text-slate-400">Complétude</span>
-                    <span className="text-sm font-medium text-slate-900 dark:text-white">
+                    <span className="text-sm font-medium text-slate-900 dark:text-slate-900 dark:text-white">
                       {profileCompleteness()}%
                     </span>
                   </div>
@@ -536,7 +536,7 @@ const Documents = () => {
 
             {/* Tips */}
             <div className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-sm border border-slate-200 dark:border-slate-700">
-              <h3 className="font-semibold text-slate-900 dark:text-white mb-3">
+              <h3 className="font-semibold text-slate-900 dark:text-slate-900 dark:text-white mb-3">
                 💡 Conseils
               </h3>
               <div className="space-y-3 text-sm text-slate-600 dark:text-slate-400">
@@ -556,19 +556,19 @@ const Documents = () => {
 
             {/* Stats */}
             <div className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-sm border border-slate-200 dark:border-slate-700">
-              <h3 className="font-semibold text-slate-900 dark:text-white mb-3">
+              <h3 className="font-semibold text-slate-900 dark:text-slate-900 dark:text-white mb-3">
                 📊 Statistiques
               </h3>
               <div className="space-y-2 text-sm">
                 <div className="flex justify-between">
                   <span className="text-slate-600 dark:text-slate-400">CV générés</span>
-                  <span className="font-medium text-slate-900 dark:text-white">
+                  <span className="font-medium text-slate-900 dark:text-slate-900 dark:text-white">
                     {documents.filter(d => d.type === 'cv').length}
                   </span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-600 dark:text-slate-400">Lettres générées</span>
-                  <span className="font-medium text-slate-900 dark:text-white">
+                  <span className="font-medium text-slate-900 dark:text-slate-900 dark:text-white">
                     {documents.filter(d => d.type === 'cover_letter').length}
                   </span>
                 </div>
@@ -586,7 +586,7 @@ const Documents = () => {
                 </div>
                 <div className="flex justify-between">
                   <span className="text-slate-600 dark:text-slate-400">Total documents</span>
-                  <span className="font-medium text-slate-900 dark:text-white">
+                  <span className="font-medium text-slate-900 dark:text-slate-900 dark:text-white">
                     {documents.length}
                   </span>
                 </div>
