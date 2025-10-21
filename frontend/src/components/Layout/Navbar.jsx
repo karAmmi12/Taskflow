@@ -16,17 +16,17 @@ const Navbar = () => {
     }
   }, []);
 
-  // const toggleDarkMode = () => {
-  //   const newMode = !darkMode;
-  //   setDarkMode(newMode);
-  //   localStorage.setItem('darkMode', newMode);
+  const toggleDarkMode = () => {
+    const newMode = !darkMode;
+    setDarkMode(newMode);
+    localStorage.setItem('darkMode', newMode);
     
-  //   if (newMode) {
-  //     document.body.classList.add('dark');
-  //   } else {
-  //     document.body.classList.remove('dark');
-  //   }
-  // };
+    if (newMode) {
+      document.body.classList.add('dark');
+    } else {
+      document.body.classList.remove('dark');
+    }
+  };
 
   const navItems = [
     {
@@ -112,7 +112,7 @@ const Navbar = () => {
             </div>
 
             {/* Dark mode toggle */}
-            {/* <button
+            <button
               onClick={toggleDarkMode}
               className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
               aria-label="Toggle dark mode"
@@ -122,7 +122,7 @@ const Navbar = () => {
               ) : (
                 <Moon className="w-5 h-5 text-slate-600" />
               )}
-            </button> */}
+            </button>
 
             {/* Logout button */}
             <button
