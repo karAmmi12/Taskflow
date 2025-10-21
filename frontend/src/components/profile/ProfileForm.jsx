@@ -19,7 +19,9 @@ const ProfileForm = ({ onProfileUpdate }) => {
   const [message, setMessage] = useState('');
 
   const [skillsInput, setSkillsInput] = useState('');
-  const [hobbiesInput, setHobbiesInput] = useState(''); // Nouvel état local
+  const [hobbiesInput, setHobbiesInput] = useState('');
+
+  
 
 
 
@@ -66,7 +68,7 @@ const ProfileForm = ({ onProfileUpdate }) => {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${localStorage.getItem('token')}`
         },
-        body: JSON.stringify(profile)
+        body: JSON.stringify(processedProfile)
       });
 
       const data = await response.json();
