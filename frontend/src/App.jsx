@@ -11,6 +11,7 @@ import Applications from './pages/Applications';
 import JobAlerts from './pages/JobAlerts';
 import JobOffers from './pages/JobOffers';
 import Documents from './pages/Documents';
+import NotFound from './pages/NotFound';
 import { useEffect } from 'react';
 
 function App() {
@@ -102,6 +103,8 @@ function App() {
             </ProtectedRoute>
           }
         />
+        {/* Not Found route */}
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </Router>
   );
