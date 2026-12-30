@@ -1,4 +1,13 @@
+import { getCandidature } from '../candidature.ts';
+import { InputError } from '../input.ts';
 import { prisma } from '../prisma.ts';
+
+// Une tâche ne se rattache qu'à une candidature du même compte. null la libère.
+const checkApplication = async (userId, applicationId) => {
+    if (applicationId === undefined || applicationId === null) return;
+    if (typeof applicationId !== 'string') throw new InputError('Candidature invalide');
+    await getCandidature(userId, applicationId);
+};
 
 // Récupérer toutes les tâches de l'utilisateur connecté
 
@@ -72,7 +81,7 @@ const getTaskById = async (req, res) => {
 const createTask = async (req, res) => {
     try
     {
-        const { title, description, status, priority, tags, dueDate } = req.body;
+        const { title, description, status, priority, tags, dueDate, applicationId } = req.body;
 
         //validation
         if (!title || title.trim() === '')
@@ -99,6 +108,7 @@ const createTask = async (req, res) => {
             });
         }
 
+        await checkApplication(req.userId, applicationId);
         const task = await prisma.task.create({
             data: {
                 title: title.trim(),
@@ -107,6 +117,7 @@ const createTask = async (req, res) => {
                 priority: priority || 'medium',
                 tags: tags || [],
                 dueDate: dueDate ? new Date(dueDate) : null,
+                applicationId,
                 userId: req.userId
             }
         });
@@ -118,6 +129,7 @@ const createTask = async (req, res) => {
     }
     catch (error)
     {
+        if (error instanceof InputError) return res.status(error.status).json({ error: error.message });
         console.error("Erreur lors de la création de la tâche :", error);
         res.status(500).json({ 
             error: "Erreur lors de la création de la tâche" 
@@ -131,7 +143,7 @@ const updateTask = async (req, res) => {
     try
     {
         const { id } = req.params;
-        const { title, description, status, priority, tags, dueDate } = req.body;
+        const { title, description, status, priority, tags, dueDate, applicationId } = req.body;
 
         //verifier que la tache existe et appartient a l'utilisateur
         const existingTask = await prisma.task.findFirst({
@@ -180,6 +192,9 @@ const updateTask = async (req, res) => {
             updateData.tags = tags;
         if (dueDate !== undefined)
             updateData.dueDate = dueDate ? new Date(dueDate) : null;
+        await checkApplication(req.userId, applicationId);
+        if (applicationId !== undefined)
+            updateData.applicationId = applicationId;
 
         const task = await prisma.task.update({
             where : {id},
@@ -194,6 +209,7 @@ const updateTask = async (req, res) => {
     }
     catch (error)
     {
+        if (error instanceof InputError) return res.status(error.status).json({ error: error.message });
         console.error("Erreur lors de la mise à jour de la tâche :", error);
         res.status(500).json({
             error: "Erreur lors de la mise à jour de la tâche"

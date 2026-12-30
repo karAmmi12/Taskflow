@@ -14,95 +14,153 @@ datasource db {
 }
 
 model User {
-  id        String    @id @default(uuid())
-  email     String    @unique
-  password  String  
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
   name      String
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  tasks     Task[]
-  applications  Application[]
-  jobAlerts     JobAlert[]
-  jobOffers     JobOffer[]
-  profile       UserProfile?        
-  documents     GeneratedDocument[] 
-  
+  tasks        Task[]
+  applications Application[]
+  jobAlerts    JobAlert[]
+  jobOffers    JobOffer[]
+  profile      UserProfile?
+  documents    GeneratedDocument[]
+
   @@map("users")
+}
 
+// Étape d'une candidature. Les trois dernières sont des fins.
+enum Step {
+  spotted // repérée
+  preparing // en préparation
+  sent // envoyée
+  interview // entretien
+  proposal // proposition
+  accepted // acceptée
+  rejected // refusée
+  closed // sans suite
+}
+
+enum EventKind {
+  step // changement d'étape
+  follow_up // relance
+  interview // entretien
+  reply // réponse reçue
+}
+
+enum Certainty {
+  exact
+  to_confirm // date reprise de l'ancienne app, remplie automatiquement
+  unknown // aucune date
 }
 
 model Task {
-  id              String    @id @default(uuid())
-  title           String
-  description     String?
-  status          String    @default("todo") // todo, in_progress, done
-  priority        String    @default("medium") // low, medium, high
-  tags            String[]  @default([])
-  dueDate     DateTime?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  
-  userId      String
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  
-  @@index([userId])
-  @@index([status])
-}
-
-model Application {
-  id              String    @id @default(uuid())
-  title           String    // Poste visé
-  company         String    // Entreprise
-  type            String    // "stage" ou "emploi"
-  status          String    @default("applied") // applied, interview, rejected, accepted
-  applicationDate DateTime  @default(now())
-  interviewDate   DateTime?
-  notes           String?
-  contactName     String?
-  contactEmail    String?
-  contactPhone    String?
-  jobUrl          String?   // URL de l'offre
-  salary          String?   // Salaire proposé
-  location        String?   // Lieu
-  followUpDate    DateTime? // Date de relance
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
-  
-  userId          String
-  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  
-  @@index([userId])
-  @@index([status])
-  @@index([type])
-}
-
-model JobOffer {
   id          String    @id @default(uuid())
-  externalId  String    // ID de l'offre sur l'API externe
-  title       String    // Titre du poste
-  company     String    // Entreprise
-  location    String?   // Localisation
-  salary      String?   // Salaire
-  contract    String?   // Type de contrat
-  description String?   // Description
-  url         String    // URL vers l'offre
-  source      String    // Source (Adzuna, JobTome, etc.)
-  publishedAt DateTime  // Date de publication
-  matchScore  Int       @default(0) // Score de pertinence
-  isRead      Boolean   @default(false) // Lu par l'utilisateur
-  isSaved     Boolean   @default(false) // Sauvegardé par l'utilisateur
-  isApplied   Boolean   @default(false) // Candidature envoyée
+  title       String
+  description String?
+  status      String    @default("todo") // todo, in_progress, done
+  priority    String    @default("medium") // low, medium, high
+  tags        String[]  @default([])
+  dueDate     DateTime?
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
 
-  alertId     String    // Alerte qui a généré cette offre
-  alert       JobAlert  @relation(fields: [alertId], references: [id], onDelete: Cascade)
-  
-  userId      String
-  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Facultatif : une tâche peut rester libre.
+  applicationId String?
+  application   Application? @relation(fields: [applicationId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([status])
+  @@index([applicationId])
+}
+
+// Une candidature, de l'offre repérée jusqu'à sa fin. Voir src/candidature.ts.
+model Application {
+  id           String   @id @default(uuid())
+  title        String // Poste visé
+  company      String // Entreprise
+  type         String // "stage" ou "emploi"
+  step         Step // Toujours égale au dernier événement d'étape
+  description  String? // Copie du texte de l'offre
+  notes        String?
+  contactName  String?
+  contactEmail String?
+  contactPhone String?
+  jobUrl       String? // URL de l'offre
+  salary       String? // Salaire proposé
+  location     String? // Lieu
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // Anciennes colonnes, converties en événements. Plus lues ni écrites ; supprimées à l'étape 1.8.
+  status          String?
+  applicationDate DateTime?
+  interviewDate   DateTime?
+  followUpDate    DateTime?
+
+  userId String
+  user   User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  events ApplicationEvent[]
+  offers JobOffer[]
+  tasks  Task[]
+
+  @@index([userId])
+  @@index([step])
+  @@index([type])
+}
+
+model ApplicationEvent {
+  id        String    @id @default(uuid())
+  seq       Int       @default(autoincrement()) // Ordre d'enregistrement
+  kind      EventKind
+  step      Step? // Seulement pour un changement d'étape
+  date      DateTime? // Vide si inconnue
+  certainty Certainty
+  done      Boolean // Faux tant que l'événement est seulement prévu
+  createdAt DateTime  @default(now())
+
+  applicationId String
+  application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@index([applicationId, seq])
+}
+
+model JobOffer {
+  id          String   @id @default(uuid())
+  externalId  String // ID de l'offre sur l'API externe
+  title       String // Titre du poste
+  company     String // Entreprise
+  location    String? // Localisation
+  salary      String? // Salaire
+  contract    String? // Type de contrat
+  description String? // Description
+  url         String // URL vers l'offre
+  source      String // Source (Adzuna, JobTome, etc.)
+  publishedAt DateTime // Date de publication
+  matchScore  Int      @default(0) // Score de pertinence
+  isRead      Boolean  @default(false) // Lu par l'utilisateur
+  isSaved     Boolean  @default(false) // Ancienne colonne, remplacée par applicationId ; supprimée à l'étape 1.8
+  isApplied   Boolean  @default(false) // Ancienne colonne, remplacée par applicationId ; supprimée à l'étape 1.8
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  alertId String // Alerte qui a généré cette offre
+  alert   JobAlert @relation(fields: [alertId], references: [id], onDelete: Cascade)
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Vide tant que l'offre reste à trier. Plusieurs offres peuvent mener à la même candidature.
+  applicationId String?
+  application   Application? @relation(fields: [applicationId], references: [id], onDelete: SetNull)
 
   @@unique([externalId, source]) // Éviter les doublons
+  @@index([applicationId])
   @@index([userId])
   @@index([alertId])
   @@index([publishedAt])
@@ -110,87 +168,86 @@ model JobOffer {
 }
 
 model JobAlert {
-  id          String    @id @default(uuid())
-  title       String    // Titre de l'alerte (ex: "Développeur React")
-  keywords    String[]  @default([]) // Mots-clés de recherche
-  location    String?   // Localisation
-  company     String?   // Entreprise ciblée
-  salary      String?   // Fourchette salariale
-  contract    String?   // Type de contrat (CDI, stage, etc.)
-  active      Boolean   @default(true) // Alerte active ou non
-  frequency   String    @default("daily") // daily, weekly
-  lastCheck   DateTime? // Dernière vérification
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  id        String    @id @default(uuid())
+  title     String // Titre de l'alerte (ex: "Développeur React")
+  keywords  String[]  @default([]) // Mots-clés de recherche
+  location  String? // Localisation
+  company   String? // Entreprise ciblée
+  salary    String? // Fourchette salariale
+  contract  String? // Type de contrat (CDI, stage, etc.)
+  active    Boolean   @default(true) // Alerte active ou non
+  frequency String    @default("daily") // daily, weekly
+  lastCheck DateTime? // Dernière vérification
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
 
-  userId      String
-  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  offers      JobOffer[] // Offres trouvées par cette alerte
+  offers JobOffer[] // Offres trouvées par cette alerte
 
   @@index([userId])
   @@index([active])
 }
 
 model UserProfile {
-  id          String    @id @default(uuid())
-  userId      String    @unique
-  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  
+  id     String @id @default(uuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   // Informations personnelles
-  phone       String?
-  address     String?
-  linkedin    String?
-  github      String?
-  website     String?
-  summary     String?   // Résumé professionnel
-  
+  phone    String?
+  address  String?
+  linkedin String?
+  github   String?
+  website  String?
+  summary  String? // Résumé professionnel
+
   // Expériences (JSON)
-  experiences Json[]    @default([])
-  
+  experiences Json[] @default([])
+
   // Formation (JSON)
-  education   Json[]    @default([])
-  
+  education Json[] @default([])
+
   // Compétences
-  skills      String[]  @default([])
-  
+  skills String[] @default([])
+
   // Langues (JSON avec niveau)
-  languages   Json[]    @default([])
-  
+  languages Json[] @default([])
+
   // Loisirs/Centres d'intérêt
-  hobbies     String[]  @default([])
-  
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
-  
+  hobbies String[] @default([])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
   // Relations avec les documents générés
-  documents   GeneratedDocument[]
+  documents GeneratedDocument[]
 }
 
 model GeneratedDocument {
-  id            String      @id @default(uuid())
-  type          String      // 'cv' ou 'cover_letter'
-  filename      String
-  filePath      String
-  latexSource   String?     // Code LaTeX source
-  
+  id          String  @id @default(uuid())
+  type        String // 'cv' ou 'cover_letter'
+  filename    String
+  filePath    String
+  latexSource String? // Code LaTeX source
+
   // Métadonnées
-  template      String?     // Template utilisé
-  options       Json        @default("{}") // Options de génération
-  
+  template String? // Template utilisé
+  options  Json    @default("{}") // Options de génération
+
   // Relations
-  userId        String
-  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
-  
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   userProfileId String?
   userProfile   UserProfile? @relation(fields: [userProfileId], references: [id])
-  
-  jobOfferId    String?     // Pour les lettres de motivation
-  
-  createdAt     DateTime    @default(now())
-  updatedAt     DateTime    @updatedAt
-  
+
+  jobOfferId String? // Pour les lettres de motivation
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
   @@index([userId])
   @@index([type])
 }
-

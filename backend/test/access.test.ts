@@ -39,11 +39,11 @@ test('une mise à jour de candidature garde les champs absents et refuse les val
     const user = await newUser();
     const { id } = (await user.post('applications', { ...application, notes: 'à garder' })).body.application;
 
-    const updated = await user.put(`applications/${id}`, { status: 'interview', interviewDate: '2027-01-15', location: ' ' });
+    const updated = await user.put(`applications/${id}`, { step: 'interview', interviewOn: '2027-01-15', location: ' ' });
     expect(updated.body.application).toMatchObject({
-        title: 'Dév', notes: 'à garder', status: 'interview', interviewDate: '2027-01-15T00:00:00.000Z', location: null
+        title: 'Dév', notes: 'à garder', step: 'interview', interviewOn: '2027-01-15T00:00:00.000Z', location: null
     });
-    for (const invalid of [{ status: 'inconnu' }, { type: 'autre' }, { title: ' ' }, { company: null }, { applicationDate: 'demain' }]) {
+    for (const invalid of [{ step: 'inconnu' }, { type: 'autre' }, { title: ' ' }, { company: null }, { sentOn: 'demain' }]) {
         expect((await user.put(`applications/${id}`, invalid)).status, JSON.stringify(invalid)).toBe(400);
     }
 });

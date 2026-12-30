@@ -161,7 +161,7 @@ class AlertProcessor {
             where: {
                 userId,
                 createdAt: { lt: thirtyDaysAgo },
-                isSaved: false // Garder les offres sauvegardées
+                applicationId: null // Garder les offres liées à une candidature
             }
         });
     }

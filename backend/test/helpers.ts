@@ -17,6 +17,7 @@ export const newUser = async () => {
         email,
         get: (path: string) => api().get(`/api/${path}`).set(auth),
         post: (path: string, data: object) => api().post(`/api/${path}`).set(auth).send(data),
+        del: (path: string) => api().delete(`/api/${path}`).set(auth),
         put: (path: string, data: object) => api().put(`/api/${path}`).set(auth).send(data)
     };
 };

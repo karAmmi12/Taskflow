@@ -1,6 +1,13 @@
 // Lecture des données reçues : seuls les champs déclarés passent, les autres sont ignorés.
 
-export class InputError extends Error {}
+export class InputError extends Error {
+    readonly status: number;
+
+    constructor(message: string, status = 400) {
+        super(message);
+        this.status = status;
+    }
+}
 
 type Field = (value: unknown) => unknown;
 
