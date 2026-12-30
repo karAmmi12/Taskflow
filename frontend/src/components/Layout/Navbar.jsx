@@ -1,22 +1,13 @@
-import { LogOut, Moon, Sun, CheckSquare, KanbanSquare, Briefcase, Bell, Search, HomeIcon, Home, FileText, Menu, X} from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { LogOut, KanbanSquare, Briefcase, Bell, Search, Home, FileText, Menu, X} from 'lucide-react';
+import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import useAuthStore from '../../store/authStore';
+import useAuthStore from '../../session/session';
 import Logo from './Logo'
 
 const Navbar = () => {
   const { user, logout } = useAuthStore();
-  const [darkMode, setDarkMode] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const location = useLocation();
-
-  useEffect(() => {
-    const isDark = localStorage.getItem('darkMode') === 'true';
-    setDarkMode(isDark);
-    if (isDark) {
-      document.body.classList.add('dark');
-    }
-  }, []);
 
   const toggleMobileMenu = () => {
     setMobileMenuOpen(!mobileMenuOpen);
@@ -28,8 +19,8 @@ const Navbar = () => {
 
   const navItems = [
     {
-      name: 'Accueil',
-      path: '/home',
+      name: "Aujourd'hui",
+      path: '/',
       icon: Home,
     },
     {
@@ -65,7 +56,7 @@ const Navbar = () => {
         <div className="flex justify-between items-center h-16">
           {/* Logo */}
           <div className="flex items-center space-x-8">
-            <Link to="/home" className="flex items-center space-x-3">
+            <Link to="/" className="flex items-center space-x-3">
               <div className="bg-primary-500 p-2 rounded-lg">
                 <Logo
                   width={32}

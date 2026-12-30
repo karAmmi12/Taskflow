@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Home, ArrowLeft } from 'lucide-react';
 import Navbar from '../components/Layout/Navbar';
-import useAuthStore from '../store/authStore';
+import useAuthStore from '../session/session';
 
 const NotFound = () => {
   const { isAuthenticated } = useAuthStore();
@@ -29,7 +29,7 @@ const NotFound = () => {
           {/* Actions */}
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <Link
-              to={isAuthenticated ? "/home" : "/login"}
+              to={isAuthenticated ? "/" : "/login"}
               className="inline-flex items-center px-6 py-3 bg-blue-500 hover:bg-blue-600 text-white font-medium rounded-lg transition-colors"
             >
               <Home className="w-5 h-5 mr-2" />

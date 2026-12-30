@@ -16,5 +16,8 @@ Les mots du projet, avec leur nom dans le code.
 | **Date à confirmer** | Date reprise de l'ancienne app, qui la remplissait toute seule. | `certainty: to_confirm` |
 | **Date inconnue** | Le fait est certain, pas sa date. Elle n'est jamais remplacée par une date plausible. | `certainty: unknown` |
 | **Relance** | Message envoyé après un silence. C'est un événement, pas une étape. | `follow_up` |
+| **Signe** | Ce qui vient de l'entreprise : réponse, entretien, proposition. | `isSign` dans `frontend/src/domain/thread.ts` |
+| **Silence** | Les jours écoulés depuis le dernier signe, ou depuis l'envoi. Une relance ne le rompt pas. | `silence` |
+| **Fil** | Une candidature en cours, dessinée sur l'axe des jours. | `Thread` |
 | **Tâche** | Une chose à faire, rattachée à une candidature ou libre. | `Task` |
 | **Type** | Stage ou emploi. À ne pas confondre avec l'étape, `step` dans le code. | `type` |

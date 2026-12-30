@@ -32,9 +32,6 @@ const ProfileForm = ({ onProfileUpdate }) => {
   const fetchProfile = async () => {
     try {
       const response = await fetch('/api/profiles', {
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
-        }
       });
       const data = await response.json();
       if (response.ok) {
@@ -66,7 +63,6 @@ const ProfileForm = ({ onProfileUpdate }) => {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
         },
         body: JSON.stringify(processedProfile)
       });

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { CheckSquare, Mail, Lock, AlertCircle, Loader2 } from 'lucide-react';
-import useAuthStore from '../store/authStore';
+import useAuthStore from '../session/session';
 import useRegistrationOpen from '../hooks/useRegistrationOpen';
 import Logo from '../components/Layout/Logo';
 
@@ -27,7 +27,7 @@ const Login = () => {
     const result = await login(formData);
     
     if (result.success) {
-      navigate('/home');
+      navigate('/');
     }
   };
 

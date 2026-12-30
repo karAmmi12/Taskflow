@@ -22,9 +22,6 @@ const Documents = () => {
   const fetchDocuments = async () => {
     try {
       const response = await fetch('/api/documents', {
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
-        }
       });
       
       if (!response.ok) {
@@ -52,9 +49,6 @@ const Documents = () => {
   const fetchUserProfile = async () => {
     try {
       const response = await fetch('/api/profiles', {
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
-        }
       });
       
       if (!response.ok) {
@@ -82,9 +76,6 @@ const Documents = () => {
   const fetchJobOffersCount = async () => {
     try {
       const response = await fetch('/api/job-offers/stats', {
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
-        }
       });
       
       if (response.ok) {
@@ -99,9 +90,6 @@ const Documents = () => {
   const checkAIStatus = async () => {
     try {
       const response = await fetch('/api/documents/test-ai', {
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
-        }
       });
       
       if (response.ok) {
@@ -124,9 +112,6 @@ const Documents = () => {
   const downloadDocumentSecure = async (documentId, filename) => {
     try {
       const response = await fetch(`/api/documents/download/${documentId}`, {
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
-        }
       });
 
       if (response.ok) {
@@ -154,10 +139,7 @@ const Documents = () => {
 
     try {
       const response = await fetch(`/api/documents/${id}`, {
-        method: 'DELETE',
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
-        }
+        method: 'DELETE'
       });
 
       if (response.ok) {

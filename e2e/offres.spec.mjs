@@ -10,9 +10,9 @@ const createAlert = async (page) => {
     await expect(page.getByRole('heading', { name: 'Postes React' })).toBeVisible();
 };
 
-test('une alerte trouve des offres, et une offre supprimée ne revient pas', async ({ page, request }) => {
+test('une alerte trouve des offres, et une offre supprimée ne revient pas', async ({ page }) => {
     page.on('dialog', (dialog) => dialog.accept());
-    await signIn(page, request);
+    await signIn(page);
     await createAlert(page);
     await page.getByTitle('Rechercher des offres maintenant').click();
     await expect(page.getByRole('status')).toContainText('nouvelles offres.');
@@ -28,8 +28,8 @@ test('une alerte trouve des offres, et une offre supprimée ne revient pas', asy
     await expect(page.getByRole('status')).toContainText('Aucune nouvelle offre.');
 });
 
-test('une source en panne est affichée, pas confondue avec « aucune offre »', async ({ page, request }) => {
-    await signIn(page, request);
+test('une source en panne est affichée, pas confondue avec « aucune offre »', async ({ page }) => {
+    await signIn(page);
     await createAlert(page);
     await page.route('**/api/job-offers/process/*', (route) => route.fulfill({ json: { result: {
         at: '2026-12-30T10:00:00Z', newOffers: 0, sources: [{ source: 'Adzuna', found: 0, error: 'Le site ne répond pas' }]

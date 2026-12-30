@@ -112,6 +112,16 @@ npm test           # API, migrations, sauvegarde et restauration
 npm run test:e2e   # parcours dans un vrai navigateur
 ```
 
+## Compte d'exemple
+
+Une fois l'app lancée avec `npm run dev`, dans un autre terminal :
+
+```bash
+npm run example
+```
+
+La commande crée un compte local rempli de candidatures fictives et affiche ses identifiants.
+
 ## Offres d'emploi
 
 En local, `npm run dev` propose des offres fictives, sans réseau. Pour interroger les vrais sites, mettre les clés Adzuna et France Travail dans `backend/.env`, puis :

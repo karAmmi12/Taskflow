@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test';
 import { signIn } from './session.mjs';
 
-test('une tâche créée s’affiche aussitôt et se modifie sans perdre ses données', async ({ page, request }) => {
-    await signIn(page, request);
+test('une tâche créée s’affiche aussitôt et se modifie sans perdre ses données', async ({ page }) => {
+    await signIn(page);
     await page.goto('/dashboard');
     await page.getByRole('button', { name: /nouvelle tâche/i }).click();
     await page.locator('[name=title]').fill('Préparer Doctolib');

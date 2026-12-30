@@ -14,18 +14,23 @@ test('créer un compte, puis se reconnecter', async ({ page }) => {
     await page.locator('[name=password]').fill(password);
     await page.locator('[name=confirmPassword]').fill(password);
     await page.locator('button[type=submit]').click();
-    await expect(page).toHaveURL(/\/home$/);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page).toHaveURL(/:\d+\/$/);
 
-    // Repart d'une session vide.
-    await page.evaluate(() => localStorage.clear());
+    // La page ne peut pas lire la session.
+    expect(await page.evaluate(() => document.cookie + JSON.stringify(localStorage))).toBe('{}');
+    await page.reload();
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await page.getByRole('button', { name: 'Se déconnecter' }).click();
+    await expect(page).toHaveURL(/\/login$/);
     await page.goto('/home');
     await expect(page).toHaveURL(/\/login$/);
 
     await page.locator('[name=email]').fill(email);
     await page.locator('[name=password]').fill(password);
     await page.locator('button[type=submit]').click();
-    await expect(page).toHaveURL(/\/home$/);
-    await expect(page.getByText('Camille').filter({ visible: true }).first()).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page).toHaveURL(/:\d+\/$/);
 
     for (const path of ['/dashboard', '/applications', '/job-alerts', '/job-offers', '/documents']) {
         await page.goto(path);

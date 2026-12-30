@@ -1,5 +1,50 @@
 @import "tailwindcss";
 
+/* Le bouton clair/sombre décide, pas seulement l'appareil. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Vermillon (due) : réservé à ce qui est dû aujourd'hui ou en retard. Nulle part ailleurs. */
+:root {
+  --paper: #f3f7f3;
+  --ink: #11332a;
+  --soft: #4a645b;
+  --line: #c6d4cb;
+  --due: #c9301a;
+}
+
+.dark {
+  --paper: #0f2922;
+  --ink: #e2ede5;
+  --soft: #a0b8ad;
+  --line: #2f4d42;
+  --due: #ff7a5c;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-due: var(--due);
+}
+
+/* Nouveaux écrans. Les anciens gardent leur style jusqu'à l'étape 1.5. */
+.shell {
+  font-family: 'Bricolage Grotesque Variable', system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.shell :focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shell * {
+    transition: none !important;
+  }
+}
+
 /* Classes utilitaires pour boutons - utiliser les couleurs Tailwind existantes */
 .btn-primary {
   @apply bg-blue-500 hover:bg-blue-600 disabled:bg-blue-300 text-white dark:text-white transition-colors rounded-lg px-4 py-2;
@@ -51,6 +96,7 @@
 
 /* Body styles par défaut */
 body {
+  background: var(--paper);
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
   transition: background-color 0.2s, color 0.2s;
 }
