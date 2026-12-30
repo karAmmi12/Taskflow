@@ -5,6 +5,9 @@ Les mots du projet, avec leur nom dans le code.
 | Terme | Sens | Dans le code |
 |---|---|---|
 | **Offre** | Une annonce trouvée par une alerte. Elle reste « à trier » tant qu'elle ne mène à aucune candidature. | `JobOffer` |
+| **Alerte** | Une recherche enregistrée, relancée chaque jour ou chaque semaine. | `JobAlert` |
+| **Source** | Un site qui fournit des offres : Adzuna, France Travail, ou des exemples en mémoire. | `src/offers/source.ts` |
+| **Collecte** | Interroger les sources pour une alerte, retirer les doublons, noter et enregistrer. | `src/offers/collect.ts` |
 | **Candidature** | Le suivi d'un poste, de l'annonce repérée jusqu'à sa fin. Plusieurs offres identiques peuvent mener à la même candidature. | `Application`, `src/candidature.ts` |
 | **Étape** | Où en est la candidature : repérée, en préparation, envoyée, entretien, proposition. | `Step` |
 | **Fin** | Dernière étape : acceptée, refusée, sans suite. | `Step` |

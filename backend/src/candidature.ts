@@ -7,6 +7,7 @@
 
 import type { ApplicationEvent, Certainty, EventKind, JobOffer, Prisma, Step } from '@prisma/client';
 import { InputError } from './input.ts';
+import { isInternship } from './offers/source.ts';
 import { prisma } from './prisma.ts';
 
 type Tx = Prisma.TransactionClient;
@@ -240,7 +241,7 @@ const lockOffer = async (tx: Tx, userId: string, offerId: string) => {
 const detailsFrom = (offer: JobOffer): Details => ({
     title: offer.title,
     company: offer.company,
-    type: /\bstage/i.test(offer.contract ?? '') || /\b(stage|stagiaire|intern|internship)\b/i.test(offer.title) ? 'stage' : 'emploi',
+    type: isInternship(offer.contract) || isInternship(offer.title) ? 'stage' : 'emploi',
     description: offer.description,
     jobUrl: offer.url.trim() || null,
     salary: offer.salary,
@@ -251,12 +252,18 @@ const detailsFrom = (offer: JobOffer): Details => ({
 export const pursueOffer = (userId: string, offerId: string, step: 'spotted' | 'sent') =>
     prisma.$transaction(async (tx) => {
         const offer = await lockOffer(tx, userId, offerId);
-        if (offer.applicationId) {
-            const application = await lock(tx, userId, offer.applicationId);
+        // La même annonce a pu être saisie à la main, ou gardée depuis une autre source.
+        const url = offer.url.trim();
+        const existing = offer.applicationId
+            ?? (url && (await tx.application.findFirst({ where: { userId, jobUrl: url }, orderBy: { createdAt: 'asc' } }))?.id);
+        if (existing) {
+            const application = await lock(tx, userId, existing);
+            await tx.jobOffer.update({ where: { id: offerId }, data: { applicationId: existing } });
             if (step === 'sent' && !sending(application.events)) await addStep(tx, application.id, 'sent', new Date());
             return;
         }
         const applicationId = await insert(tx, userId, detailsFrom(offer), { step, sentOn: new Date() });
+        await tx.application.update({ where: { id: applicationId }, data: { fromOffer: true } });
         await tx.jobOffer.update({ where: { id: offerId }, data: { applicationId } });
     });
 
@@ -265,11 +272,16 @@ export const releaseOffer = (userId: string, offerId: string) =>
     prisma.$transaction(async (tx) => {
         const offer = await lockOffer(tx, userId, offerId);
         if (!offer.applicationId) return;
-        const { id, events, notes, contactName, contactEmail, contactPhone } = await lock(tx, userId, offer.applicationId);
+        const { id, events, fromOffer, notes, contactName, contactEmail, contactPhone } = await lock(tx, userId, offer.applicationId);
 
         const steps = events.filter((e) => e.kind === 'step');
         if (steps.length > 1 && steps.at(-1)!.step === 'sent') {
             await undoStep(tx, id, events, steps.at(-1)!);
+            return;
+        }
+        // Saisie à la main : on détache l'offre, la candidature ne nous appartient pas.
+        if (!fromOffer) {
+            await tx.jobOffer.update({ where: { id: offerId }, data: { applicationId: null } });
             return;
         }
         const untouched = events.length === 1 && !notes && !contactName && !contactEmail && !contactPhone

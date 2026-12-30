@@ -112,6 +112,16 @@ npm test           # API, migrations, sauvegarde et restauration
 npm run test:e2e   # parcours dans un vrai navigateur
 ```
 
+## Offres d'emploi
+
+En local, `npm run dev` propose des offres fictives, sans réseau. Pour interroger les vrais sites, mettre les clés Adzuna et France Travail dans `backend/.env`, puis :
+
+```bash
+OFFER_SOURCE=real npm run dev
+```
+
+Les alertes actives sont relancées chaque heure quand leur fréquence l'exige. Une source en panne est affichée sur l'alerte et retentée. Le lieu d'une alerte est envoyé à `geo.api.gouv.fr` pour trouver son code officiel.
+
 ## Comptes
 
 Les inscriptions sont fermées, sauf avec `REGISTRATION_OPEN=true`. Pour créer un compte malgré tout :

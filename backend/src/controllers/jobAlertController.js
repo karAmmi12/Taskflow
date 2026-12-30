@@ -15,7 +15,7 @@ const fields = {
 // Récupérer toutes les alertes
 const getJobAlerts = async (req, res) => {
     try {
-        const { active } = req.query;
+        const { active, search } = req.query;
         
         const filters = {
             userId: req.userId
@@ -23,6 +23,14 @@ const getJobAlerts = async (req, res) => {
         
         if (active !== undefined) {
             filters.active = active === 'true';
+        }
+        if (typeof search === 'string' && search.trim()) {
+            const text = search.trim();
+            filters.OR = [
+                { title: { contains: text, mode: 'insensitive' } },
+                { location: { contains: text, mode: 'insensitive' } },
+                { keywords: { has: text } }
+            ];
         }
 
         const jobAlerts = await prisma.jobAlert.findMany({

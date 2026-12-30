@@ -51,22 +51,15 @@ const JobAlertModal = ({ isOpen, onClose, onSubmit, alert }) => {
   };
 
     const handleAddKeyword = () => {
-        console.log('🔍 Ajout mot-clé:', keywordInput.trim()); // DEBUG
-        
         if (keywordInput.trim() && !formData.keywords.includes(keywordInput.trim())) {
             setFormData((prev) => {
                 const newKeywords = [...prev.keywords, keywordInput.trim()];
-                console.log('🔍 Nouveaux mots-clés:', newKeywords); // DEBUG
                 return {
                     ...prev,
                     keywords: newKeywords,
                 };
             });
             setKeywordInput('');
-        } else if (!keywordInput.trim()) {
-            console.log('⚠️ Mot-clé vide détecté');
-        } else if (formData.keywords.includes(keywordInput.trim())) {
-            console.log('⚠️ Mot-clé déjà présent:', keywordInput.trim());
         }
     };
 
@@ -91,16 +84,15 @@ const JobAlertModal = ({ isOpen, onClose, onSubmit, alert }) => {
   const handleSubmit = (e) => {
     e.preventDefault();
 
-    
-    // 🔍 DEBUG - Vérifier les données avant envoi
-    console.log('📋 FormData avant nettoyage:', formData);
-    console.log('📋 Keywords type:', typeof formData.keywords, formData.keywords);
+    // Un mot tapé sans avoir été « ajouté » compte aussi.
+    const pending = keywordInput.trim();
+    const keywords = pending && !formData.keywords.includes(pending) ? [...formData.keywords, pending] : formData.keywords;
 
     // Nettoyer les données avant soumission
     const cleanedData = {
       ...formData,
       title: formData.title.trim(),
-      keywords: formData.keywords, // ⚠️ Vérifier que c'est bien un tableau
+      keywords,
       location: formData.location.trim() || null,
       company: formData.company.trim() || null,
       salary: formData.salary.trim() || null,
