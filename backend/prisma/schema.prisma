@@ -110,6 +110,8 @@ model Application {
   offers JobOffer[]
   tasks  Task[]
 
+  documents GeneratedDocument[]
+
   @@index([userId])
   @@index([step])
   @@index([type])
@@ -212,8 +214,8 @@ model UserProfile {
   // Formation (JSON)
   education Json[] @default([])
 
-  // Compétences
-  skills String[] @default([])
+  // Compétences (JSON : id, name)
+  skills Json[] @default([])
 
   // Langues (JSON avec niveau)
   languages Json[] @default([])
@@ -229,28 +231,32 @@ model UserProfile {
 }
 
 model GeneratedDocument {
-  id          String  @id @default(uuid())
-  type        String // 'cv' ou 'cover_letter'
-  filename    String
-  filePath    String
-  latexSource String? // Code LaTeX source
+  id       String  @id @default(uuid())
+  type     String // 'cv' ou 'cover_letter'
+  title    String
+  content  Json? // Vide pour les PDF d'avant 1.6, qui ne se modifient pas
+  template String? // Modèle de CV : 'single' ou 'double'
 
-  // Métadonnées
-  template String? // Template utilisé
-  options  Json    @default("{}") // Options de génération
+  // PDF d'avant 1.6 : un fichier et sa source. Plus écrits.
+  filename    String?
+  filePath    String?
+  latexSource String?
+  options     Json    @default("{}")
+  jobOfferId  String?
 
-  // Relations
   userId String
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   userProfileId String?
   userProfile   UserProfile? @relation(fields: [userProfileId], references: [id])
 
-  jobOfferId String? // Pour les lettres de motivation
+  applicationId String?
+  application   Application? @relation(fields: [applicationId], references: [id], onDelete: SetNull)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([userId])
   @@index([type])
+  @@index([applicationId])
 }

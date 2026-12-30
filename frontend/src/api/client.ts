@@ -12,7 +12,7 @@ export class ApiError extends Error {
 let onSessionLost = () => {};
 export const whenSessionLost = (action: () => void) => { onSessionLost = action; };
 
-const call = async <T>(method: string, path: string, body?: object): Promise<T> => {
+const send = async (method: string, path: string, body?: object): Promise<Response> => {
   let response: Response;
   try {
     response = await fetch(`${API_URL}/${path}`, {
@@ -23,15 +23,24 @@ const call = async <T>(method: string, path: string, body?: object): Promise<T> 
   } catch {
     throw new ApiError('Le serveur ne répond pas.', 0);
   }
-  const data = await response.json().catch(() => null);
-  if (response.ok && data) return data as T;
+  if (response.ok) return response;
   if (response.status === 401) onSessionLost();
-  throw new ApiError(data?.error ?? 'Le serveur a répondu par une erreur.', response.status);
+  const data = await response.json().catch(() => null);
+  throw new ApiError(data?.error ?? UNREADABLE, response.status);
+};
+
+const UNREADABLE = 'Le serveur a répondu par une erreur.';
+const call = async <T>(method: string, path: string, body?: object): Promise<T> => {
+  const response = await send(method, path, body);
+  const data = await response.json().catch(() => null);
+  if (!data) throw new ApiError(UNREADABLE, response.status);
+  return data as T;
 };
 
 export const api = {
   get: <T>(path: string) => call<T>('GET', path),
   post: <T>(path: string, body?: object) => call<T>('POST', path, body),
   put: <T>(path: string, body: object) => call<T>('PUT', path, body),
+  file: async (path: string) => (await send('GET', path)).blob(),
   del: <T>(path: string) => call<T>('DELETE', path),
 };

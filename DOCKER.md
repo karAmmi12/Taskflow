@@ -212,7 +212,6 @@ Consultez le fichier `.env.example` pour voir toutes les variables configurables
 - `FRONTEND_PORT` : Port du frontend en dev (défaut: 5173)
 - `POSTGRES_PASSWORD` : Mot de passe de la base de données
 - `JWT_SECRET` : Secret pour l'authentification JWT
-- `HUGGINGFACE_API_KEY` : Clé API pour l'IA (optionnel)
 
 ## Développement
 

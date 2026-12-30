@@ -4,10 +4,10 @@ import { InputError } from './input.ts';
 import { prisma } from './prisma.ts';
 import applicationRoutes from './routes/applications.js';
 import authRoutes from './routes/auth.js';
-import documentRoutes from './routes/documents.js';
+import documentRoutes from './routes/documents.ts';
 import jobAlertRoutes from './routes/jobAlerts.js';
 import jobOfferRoutes from './routes/jobOffers.js';
-import profileRoutes from './routes/profiles.js';
+import profileRoutes from './routes/profiles.ts';
 import taskRoutes from './routes/tasks.js';
 
 const app = express();

@@ -1,6 +1,6 @@
 import { QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, ApiError } from './client';
-import type { Alert, Application, GeneratedDocument, Offer, Profile, Task } from './types';
+import type { Alert, Application, DocumentSummary, Offer, OpenedDocument, Profile, Task } from './types';
 
 export const queryClient = new QueryClient({
   defaultOptions: {
@@ -43,7 +43,12 @@ export const useProfile = () => useQuery({
 
 export const useDocuments = () => useQuery({
   queryKey: ['documents'] satisfies Key[],
-  queryFn: async () => (await api.get<{ documents: GeneratedDocument[] }>('documents')).documents,
+  queryFn: async () => (await api.get<{ documents: DocumentSummary[] }>('documents')).documents,
+});
+
+export const useDocument = (id: string) => useQuery({
+  queryKey: ['documents', id],
+  queryFn: () => api.get<OpenedDocument>(`documents/${id}`),
 });
 
 export const useRegistrationOpen = () => useQuery({

@@ -1,16 +1,11 @@
 import { EventKind, Step } from '@prisma/client';
-import type { Request, Response } from 'express';
 import {
     addEvent, createCandidature, deleteCandidature, deleteEvent, getCandidature, listCandidatures,
     updateCandidature, updateEvent, type Details, type Progress
 } from '../candidature.ts';
+import { handler } from '../handler.ts';
 import { boolean, oneOf, optionalDate, optionalText, readInput, requiredText } from '../input.ts';
 import { prisma } from '../prisma.ts';
-
-// `userId` est posé par le middleware d'authentification.
-type AuthRequest = Request<Record<string, string>> & { userId: string };
-const handler = (run: (req: AuthRequest, res: Response) => Promise<void>) =>
-    (req: Request, res: Response) => run(req as AuthRequest, res);
 
 const step = oneOf('Étape', Object.values(Step));
 const type = oneOf('Type', ['stage', 'emploi']);

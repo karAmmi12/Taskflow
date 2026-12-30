@@ -16,7 +16,6 @@ export default defineConfig({
             DB_NAME: 'taskflow_e2e', API_PORT: '5060', WEB_PORT: '5183',
             ADZUNA_APP_ID: '', ADZUNA_APP_KEY: '',
             FRANCE_TRAVAIL_CLIENT_ID: '', FRANCE_TRAVAIL_CLIENT_SECRET: '',
-            HUGGINGFACE_API_KEY: ''
         },
         gracefulShutdown: { signal: 'SIGTERM', timeout: 5000 }
     }

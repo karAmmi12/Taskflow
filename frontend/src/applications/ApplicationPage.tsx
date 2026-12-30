@@ -1,9 +1,11 @@
 import type { ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { useApplications, useChange, useTasks } from '../api/queries';
+import { useApplications, useChange, useDocuments, useTasks } from '../api/queries';
 import type { Application } from '../api/types';
 import { today } from '../domain/days';
 import { isOngoing, threadOf } from '../domain/thread';
+import DocumentList from '../dossier/DocumentList';
+import NewDocument from '../dossier/NewDocument';
 import TaskForm from '../tasks/TaskForm';
 import TaskList from '../tasks/TaskList';
 import { Axis, Line } from '../today/Threads';
@@ -42,7 +44,7 @@ const Details = ({ application }: { application: Application }) => {
 
 const Sheet = ({ application }: { application: Application }) => {
   const navigate = useNavigate();
-  const change = useChange('applications', 'tasks', 'offers');
+  const change = useChange('applications', 'tasks', 'offers', 'documents');
   const now = today();
   const thread = threadOf(application, now);
   const edit = <Link to={`/candidatures/${application.id}/modifier`} className={linkClass}>Modifier</Link>;
@@ -68,6 +70,15 @@ const Sheet = ({ application }: { application: Application }) => {
         <TaskForm applicationId={application.id} />
       </Section>
 
+      <Section title="Documents">
+        <Loaded query={useDocuments()}>
+          {(documents) => (
+            <DocumentList documents={documents.filter(({ applicationId }) => applicationId === application.id)} empty="Aucun document pour cette candidature." />
+          )}
+        </Loaded>
+        <NewDocument applicationId={application.id} />
+      </Section>
+
       <Section title="Informations" aside={edit}><Details application={application} /></Section>
 
       <Section title="Notes" aside={edit}>
@@ -84,7 +95,7 @@ const Sheet = ({ application }: { application: Application }) => {
 
       <div className="mt-14 border-t border-line pt-4">
         <ConfirmButton
-          label="Supprimer la candidature" question="Son fil sera perdu. Ses tâches seront gardées." disabled={change.isPending}
+          label="Supprimer la candidature" question="Son fil sera perdu. Ses tâches et ses documents seront gardés." disabled={change.isPending}
           onConfirm={() => change.mutate({
             method: 'del', path: `applications/${application.id}`, leave: () => navigate('/candidatures', { replace: true }),
           })}

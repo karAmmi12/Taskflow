@@ -51,8 +51,6 @@ ADZUNA_APP_KEY=
 JOBTOME_API_KEY=
 FRANCE_TRAVAIL_CLIENT_ID=
 FRANCE_TRAVAIL_CLIENT_SECRET=
-HUGGINGFACE_API_KEY=
-DOCUMENTS_STORAGE_PATH=./storage/documents
 EOF
     echo "⚠️  IMPORTANT: Modifiez .env.production avec vos vraies valeurs !"
     echo "⚠️  Notamment JWT_SECRET et POSTGRES_PASSWORD"

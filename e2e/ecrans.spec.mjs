@@ -11,7 +11,8 @@ const PAGES = {
 const check = async (page, name) => {
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(page.getByText('Chargement…')).toHaveCount(0);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${name} déborde`).toBeLessThanOrEqual(0);
+    // Pas `innerWidth` : un navigateur mobile l'agrandit avec la page qui déborde.
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), `${name} déborde`).toBeLessThanOrEqual(page.viewportSize().width);
     const { violations } = await new AxeBuilder({ page }).analyze();
     expect(violations.map(({ id, nodes }) => `${id} : ${nodes[0].html}`), name).toEqual([]);
     await page.screenshot({ path: test.info().outputPath(`${name}.png`), fullPage: true });
@@ -29,6 +30,10 @@ for (const colorScheme of ['light', 'dark']) {
             await page.goto(path);
             await check(page, name);
         }
+        await page.goto('/dossier/documents');
+        await page.getByRole('link', { name: 'CV Serres du Vexin' }).click();
+        await expect(page.frameLocator('iframe').getByRole('heading', { name: 'Expérience' })).toBeVisible();
+        await check(page, 'editeur');
         await page.goto('/candidatures');
         await page.getByRole('link', { name: /Institut des Brumes/ }).click();
         await page.getByRole('button', { name: 'Modifier : Relance à faire' }).click();

@@ -7,6 +7,7 @@ import { EditApplication, NewApplication } from './applications/ApplicationForm'
 import ApplicationList from './applications/ApplicationList';
 import ApplicationPage from './applications/ApplicationPage';
 import ApplicationsLayout from './applications/ApplicationsLayout';
+import DocumentPage from './dossier/DocumentPage';
 import DocumentsPage from './dossier/DocumentsPage';
 import DossierLayout from './dossier/DossierLayout';
 import ProfilePage from './dossier/ProfilePage';
@@ -62,6 +63,7 @@ const App = () => {
               <Route index element={<ProfilePage />} />
               <Route path="documents" element={<DocumentsPage />} />
             </Route>
+            <Route path="/dossier/documents/:id" element={<DocumentPage />} />
             <Route path="/reglages" element={<SettingsPage />} />
           </Route>
           {Object.entries(MOVED).map(([from, to]) => <Route key={from} path={from} element={<Navigate to={to} replace />} />)}

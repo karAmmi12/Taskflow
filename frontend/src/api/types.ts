@@ -70,18 +70,19 @@ export type Alert = {
   lastReport: Report | null;
 };
 
-export type Profile = {
-  phone: string | null;
-  address: string | null;
-  linkedin: string | null;
-  github: string | null;
-  website: string | null;
-  summary: string | null;
-  experiences: Record<string, string>[];
-  education: Record<string, string>[];
-  languages: Record<string, string>[];
-  skills: string[];
-  hobbies: string[];
-};
+export type Entry = Record<string, string>; // `id` compris, sauf pour un élément tout juste ajouté
+export type Skill = { id?: string; name: string };
+type Lists = { experiences: Entry[]; education: Entry[]; languages: Entry[]; skills: Skill[]; hobbies: string[] };
 
-export type GeneratedDocument = { id: string; type: 'cv' | 'cover_letter'; filename: string; createdAt: string };
+type ProfileText = 'phone' | 'address' | 'linkedin' | 'github' | 'website' | 'summary';
+export type Profile = Record<ProfileText, string | null> & Lists;
+
+export type CvContent = Record<ProfileText | 'name' | 'email' | 'headline', string> & Lists;
+export type LetterContent = Record<'name' | 'email' | 'phone' | 'address' | 'company' | 'date' | 'subject' | 'body', string>;
+
+type DocumentBase = { id: string; title: string; applicationId: string | null; createdAt: string; updatedAt: string };
+// Un PDF d'avant l'éditeur (`editable` faux) se télécharge seulement.
+export type DocumentSummary = DocumentBase & { type: 'cv' | 'cover_letter'; editable: boolean };
+export type CvDocument = DocumentBase & { type: 'cv'; template: 'single' | 'double'; content: CvContent };
+export type LetterDocument = DocumentBase & { type: 'cover_letter'; content: LetterContent };
+export type OpenedDocument = { document: CvDocument | LetterDocument; html: string };

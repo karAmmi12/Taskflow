@@ -30,7 +30,7 @@ beforeAll(async () => {
     expect(node(SOURCE, 'scripts/migrate.js').status).toBe(0);
     await query(SOURCE, `INSERT INTO users (id, email, password, name, "updatedAt") VALUES ('u1', 'a@example.test', 'x', 'Zoé d''Été', now())`);
     await query(SOURCE, `INSERT INTO "UserProfile" (id, "userId", skills, experiences, "updatedAt")
-        VALUES ('p1', 'u1', ARRAY['React', 'a,b'], ARRAY['{"title":"Dév"}'::jsonb], now())`);
+        VALUES ('p1', 'u1', ARRAY['{"id":"s1","name":"a,b"}'::jsonb], ARRAY['{"title":"Dév"}'::jsonb], now())`);
     mkdirSync(join(storage, 'documents'), { recursive: true });
     writeFileSync(join(storage, 'documents', 'cv été.pdf'), Buffer.from([0, 255, 10, 13]));
 });
