@@ -2,10 +2,12 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { CheckSquare, Mail, Lock, User, AlertCircle, Loader2 } from 'lucide-react';
 import useAuthStore from '../store/authStore';
+import useRegistrationOpen from '../hooks/useRegistrationOpen';
 import Logo from '../components/Layout/Logo';
 
 const Register = () => {
   const navigate = useNavigate();
+  const registrationOpen = useRegistrationOpen();
   const { register, loading, error, clearError } = useAuthStore();
   
   const [formData, setFormData] = useState({
@@ -33,8 +35,8 @@ const Register = () => {
       return;
     }
 
-    if (formData.password.length < 6) {
-      setLocalError('Le mot de passe doit contenir au moins 6 caractères');
+    if (formData.password.length < 8) {
+      setLocalError('Le mot de passe doit contenir au moins 8 caractères');
       return;
     }
 
@@ -79,6 +81,9 @@ const Register = () => {
             </div>
           )}
 
+          {registrationOpen === false ? (
+            <p className="text-center text-slate-600 dark:text-slate-400">Les inscriptions sont fermées.</p>
+          ) : (
           <form onSubmit={handleSubmit} className="space-y-5">
             {/* Name */}
             <div>
@@ -131,7 +136,7 @@ const Register = () => {
                   value={formData.password}
                   onChange={handleChange}
                   required
-                  minLength={6}
+                  minLength={8}
                   className="w-full pl-11 pr-4 py-3 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all text-slate-900 dark:text-slate-900 dark:text-white"
                   placeholder="••••••••"
                 />
@@ -173,6 +178,7 @@ const Register = () => {
               )}
             </button>
           </form>
+          )}
 
           {/* Link to login */}
           <p className="mt-6 text-center text-sm text-slate-600 dark:text-slate-400">

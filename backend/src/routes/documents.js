@@ -1,5 +1,5 @@
-const express = require('express');
-const {
+import express from 'express';
+import {
     generateCV,
     generateCoverLetter,
     downloadDocument,
@@ -7,9 +7,9 @@ const {
     getTemplates,
     testAIConnection,
     deleteDocument
-} = require('../controllers/documentController');
+} from '../controllers/documentController.js';
 
-const authMiddleware = require('../middleware/auth');
+import authMiddleware from '../middleware/auth.js';
 
 const router = express.Router();
 
@@ -27,4 +27,4 @@ router.post('/cover-letter', generateCoverLetter);
 
 router.delete('/:id', deleteDocument);
 
-module.exports = router;
+export default router;

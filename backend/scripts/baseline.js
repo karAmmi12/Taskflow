@@ -1,8 +1,8 @@
 // Rétablit l'historique d'une base créée par `prisma db push`.
 // N'écrit que dans _prisma_migrations, et seulement si le schéma réel est celui attendu.
-require('dotenv').config({ quiet: true });
-const { readMigrationState } = require('./migration-state');
-const { prismaCli } = require('./prisma-cli');
+import 'dotenv/config';
+import { readMigrationState } from './migration-state.js';
+import { prismaCli } from './prisma-cli.js';
 
 (async () => {
     const { needsBaseline, missing } = await readMigrationState();

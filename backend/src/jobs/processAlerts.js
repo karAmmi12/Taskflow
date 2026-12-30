@@ -1,5 +1,5 @@
-const cron = require('node-cron');
-const alertProcessor = require('../services/alertProcessor');
+import cron from 'node-cron';
+import alertProcessor from '../services/alertProcessor.js';
 
 // Traitement automatique toutes les 6 heures
 const startAlertProcessing = () => {
@@ -28,4 +28,4 @@ const startAlertProcessing = () => {
     });
 };
 
-module.exports = { startAlertProcessing };
+export { startAlertProcessing };

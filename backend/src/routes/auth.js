@@ -1,15 +1,23 @@
-const express = require('express');
-const { register,login, getProfile} = require('../controllers/authController');
-const  authMiddleware  = require('../middleware/auth');
+import express from 'express';
+import { rateLimit } from 'express-rate-limit';
+import { getConfig, register, login, getProfile } from '../controllers/authController.ts';
+import authMiddleware from '../middleware/auth.js';
 
-//creer un routeur express
 const router = express.Router();
 
-// routes publiques 
-router.post('/register', register);
-router.post('/login', login);
+const limit = (options) => rateLimit({
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { error: 'Trop de tentatives. Réessayez plus tard.' },
+    ...options
+});
+// Seuls les échecs de connexion comptent.
+const loginLimit = limit({ windowMs: 15 * 60 * 1000, limit: 10, skipSuccessfulRequests: true });
+const registerLimit = limit({ windowMs: 60 * 60 * 1000, limit: 20 });
 
-// route protégé
+router.get('/config', getConfig);
+router.post('/register', registerLimit, register);
+router.post('/login', loginLimit, login);
 router.get('/profile', authMiddleware, getProfile);
 
-module.exports = router;
+export default router;

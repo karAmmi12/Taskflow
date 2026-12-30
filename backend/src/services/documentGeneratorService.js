@@ -1,9 +1,9 @@
-const fs = require('fs').promises;
-const fsExtra = require('fs-extra');
-const path = require('path');
-const { exec } = require('child_process');
-const { promisify } = require('util');
-const aiService = require('./aiService');
+import { promises as fs } from 'fs';
+import fsExtra from 'fs-extra';
+import path from 'path';
+import { exec } from 'child_process';
+import { promisify } from 'util';
+import aiService from './aiService.js';
 
 const execAsync = promisify(exec);
 
@@ -728,4 +728,4 @@ ${this.escapeLatex(user.name || 'Votre Nom')}
     }
 }
 
-module.exports = new DocumentGeneratorService();
+export default new DocumentGeneratorService();

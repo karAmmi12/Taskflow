@@ -1,11 +1,9 @@
-const { spawnSync } = require('child_process');
-const path = require('path');
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 
-const root = path.join(__dirname, '..');
-const cli = require.resolve('prisma/build/index.js');
+const root = fileURLToPath(new URL('..', import.meta.url));
+const cli = fileURLToPath(import.meta.resolve('prisma/build/index.js'));
 
 // Lance la CLI Prisma locale et renvoie son code de sortie.
-const prismaCli = (...args) =>
+export const prismaCli = (...args) =>
     spawnSync(process.execPath, [cli, ...args], { cwd: root, stdio: 'inherit', env: process.env }).status ?? 1;
-
-module.exports = { prismaCli, root };

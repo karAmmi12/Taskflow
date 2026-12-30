@@ -1,10 +1,10 @@
-const express = require('express');
-const {
+import express from 'express';
+import {
     getProfile,
     updateProfile
-} = require('../controllers/profileController');
+} from '../controllers/profileController.js';
 
-const authMiddleware = require('../middleware/auth');
+import authMiddleware from '../middleware/auth.js';
 
 const router = express.Router();
 
@@ -14,4 +14,4 @@ router.use(authMiddleware);
 router.get('/', getProfile);
 router.put('/', updateProfile);
 
-module.exports = router;
+export default router;

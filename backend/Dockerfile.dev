@@ -17,9 +17,6 @@ ENV TEXMFCACHE=/app/texmf-cache
 
 WORKDIR /app
 
-# Installer nodemon globalement
-RUN npm install -g nodemon
-
 # Copier les fichiers de dépendances
 COPY package*.json ./
 COPY prisma ./prisma/

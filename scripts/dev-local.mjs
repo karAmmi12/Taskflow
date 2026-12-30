@@ -9,7 +9,9 @@ const { DB_NAME = 'taskflow_dev', API_PORT = '5050', WEB_PORT = '5173' } = proce
 const env = {
     ...process.env,
     NODE_ENV: 'development',
-    BACKEND_PORT: API_PORT,
+    HOST: '127.0.0.1',
+    PORT: API_PORT,
+    REGISTRATION_OPEN: 'true',
     DATABASE_URL: `postgresql://taskflow_local:taskflow_local@127.0.0.1:55432/${DB_NAME}`,
     JWT_SECRET: 'secret-local-sans-valeur',
     VITE_API_URL: '/api',
@@ -20,7 +22,7 @@ const migration = spawnSync(process.execPath, ['scripts/migrate.js'], { cwd: `${
 if (migration.status !== 0) process.exit(migration.status ?? 1);
 
 const children = [
-    spawn(process.execPath, ['--watch-path=src', 'src/server.js'], { cwd: `${root}backend`, env, stdio: 'inherit' }),
+    spawn(process.execPath, ['--watch-path=src', 'src/server.ts'], { cwd: `${root}backend`, env, stdio: 'inherit' }),
     spawn(process.execPath, ['node_modules/vite/bin/vite.js', '--host', '127.0.0.1', '--port', WEB_PORT, '--strictPort'],
         { cwd: `${root}frontend`, env, stdio: 'inherit' })
 ];

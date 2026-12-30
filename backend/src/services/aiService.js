@@ -1,4 +1,4 @@
-const { HfInference } = require('@huggingface/inference');
+import { HfInference } from '@huggingface/inference';
 
 class AIService {
     constructor() {
@@ -380,4 +380,4 @@ Paragraphe de motivation:`;
     }
 }
 
-module.exports = new AIService();
+export default new AIService();

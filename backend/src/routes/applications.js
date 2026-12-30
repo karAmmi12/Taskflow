@@ -1,13 +1,13 @@
-const express = require('express');
-const {
+import express from 'express';
+import {
     getApplications,
     createApplication,
     updateApplication,
     deleteApplication,
     getApplicationStats
-} = require('../controllers/applicationController');
+} from '../controllers/applicationController.js';
 
-const authMiddleware = require('../middleware/auth');
+import authMiddleware from '../middleware/auth.js';
 
 const router = express.Router();
 
@@ -20,4 +20,4 @@ router.post('/', createApplication);
 router.put('/:id', updateApplication);
 router.delete('/:id', deleteApplication);
 
-module.exports = router;
+export default router;

@@ -1,4 +1,4 @@
-const axios = require('axios');
+import axios from 'axios';
 
 class JobSearchService {
     constructor() {
@@ -359,108 +359,6 @@ class JobSearchService {
             total: Object.values(this.apis).filter(api => api.enabled).length
         };
     }
-
-     // Tester la connexion à l'API Adzuna
-    async testAdzunaConnection() {
-        if (!this.apis.adzuna.enabled) {
-            return { success: false, error: 'API non configurée' };
-        }
-
-        try {
-            const testParams = {
-                app_id: this.apis.adzuna.appId,
-                app_key: this.apis.adzuna.appKey,
-                what: 'test',
-                results_per_page: 1
-            };
-
-            const response = await axios.get(this.apis.adzuna.baseUrl, { 
-                params: testParams,
-                timeout: 10000 // 10 secondes
-            });
-
-            return { 
-                success: true, 
-                message: `Connexion réussie - ${response.data.count || 0} offres disponibles` 
-            };
-        } catch (error) {
-            return { 
-                success: false, 
-                error: error.response?.data?.error || error.message,
-                status: error.response?.status
-            };
-        }
-    }
-
-    // Tester la connexion à France Travail
-    async testFranceTravailConnection() {
-        if (!this.apis.franceTravail.enabled) {
-            return { success: false, error: 'API non configurée' };
-        }
-
-        try {
-            const token = await this.getFranceTravailToken();
-            if (!token) {
-                return { success: false, error: 'Impossible d\'obtenir le token' };
-            }
-
-            const testParams = {
-                motsCles: 'test',
-                range: '0-0' // Juste pour tester
-            };
-
-            const response = await axios.get(this.apis.franceTravail.baseUrl, { 
-                params: testParams,
-                headers: {
-                    'Authorization': `Bearer ${token}`,
-                    'Accept': 'application/json'
-                },
-                timeout: 10000
-            });
-
-            return { 
-                success: true, 
-                message: `Connexion réussie - ${response.data.filtresPossibles?.nbResultats || 0} offres disponibles` 
-            };
-        } catch (error) {
-            return { 
-                success: false, 
-                error: error.response?.data?.error || error.message,
-                status: error.response?.status
-            };
-        }
-    }
-
-    // Test avec une alerte factice
-    async testWithRealAlert() {
-        const testAlert = {
-            title: "Test Auxiliaire Petite Enfance",
-            keywords: ["auxiliaire", "petite", "enfance"],
-            location: "Ile-de-France",
-            contract: "contract",
-            company: null,
-            salary: null
-        };
-
-        console.log('🧪 Test avec alerte factice:', testAlert);
-        
-        try {
-            const results = await this.searchAllSources(testAlert);
-            console.log('🎉 Résultats du test:', {
-                totalFound: results.length,
-                topOffers: results.slice(0, 3).map(offer => ({
-                    title: offer.title,
-                    company: offer.company,
-                    score: offer.matchScore,
-                    source: offer.source
-                }))
-            });
-            return results;
-        } catch (error) {
-            console.error('❌ Erreur test:', error);
-            return [];
-        }
-    }
 }
 
-module.exports = new JobSearchService();
+export default new JobSearchService();

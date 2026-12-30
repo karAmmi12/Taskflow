@@ -1,12 +1,13 @@
-const { PrismaClient } = require("@prisma/client");
+import { prisma } from '../prisma.ts';
 
-const prisma = new PrismaClient();
+// Du compte, seuls le nom et l'adresse sortent de l'API.
+const withUser = { user: { select: { name: true, email: true } } };
 
 const getProfile = async (req, res) => {
     try {
         let profile = await prisma.userProfile.findFirst({
             where: { userId: req.userId },
-            include: { user: true }
+            include: withUser
         });
 
         if (!profile) {
@@ -19,7 +20,7 @@ const getProfile = async (req, res) => {
                     languages: [],
                     hobbies: []
                 },
-                include: { user: true }
+                include: withUser
             });
         }
 
@@ -67,7 +68,7 @@ const updateProfile = async (req, res) => {
                     languages: languages || [],
                     hobbies: hobbies || []
                 },
-                include: { user: true }
+                include: withUser
             });
         } else {
             profile = await prisma.userProfile.create({
@@ -85,7 +86,7 @@ const updateProfile = async (req, res) => {
                     languages: languages || [],
                     hobbies: hobbies || []
                 },
-                include: { user: true }
+                include: withUser
             });
         }
 
@@ -100,7 +101,7 @@ const updateProfile = async (req, res) => {
     }
 };
 
-module.exports = {
+export {
     getProfile,
     updateProfile
 };

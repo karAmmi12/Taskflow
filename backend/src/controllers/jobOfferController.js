@@ -1,22 +1,6 @@
-const { PrismaClient } = require("@prisma/client");
-const alertProcessor = require('../services/alertProcessor');
-const jobSearchService = require('../services/jobSearchService');
-
-const prisma = new PrismaClient();
-
-// Test de connexion ET test avec vraie alerte
-jobSearchService.testAdzunaConnection().then(result => {
-    console.log('🧪 Test Adzuna:', result);
-    
-    if (result.success) {
-        // Lancer le test avec une alerte factice
-        console.log('🔍 Lancement du test avec alerte factice...');
-        jobSearchService.testWithRealAlert();
-    }
-});
-jobSearchService.testFranceTravailConnection().then(result => {
-    console.log('🧪 Test France Travail:', result);
-});
+import { prisma } from '../prisma.ts';
+import alertProcessor from '../services/alertProcessor.js';
+import jobSearchService from '../services/jobSearchService.js';
 
 // Récupérer les offres d'emploi de l'utilisateur
 const getJobOffers = async (req, res) => {
@@ -217,7 +201,7 @@ const deleteJobOffer = async (req, res) => {
 
 
 
-module.exports = {
+export {
     getJobOffers,
     updateJobOfferStatus,
     processAlert,

@@ -1,6 +1,24 @@
-const { PrismaClient } = require("@prisma/client");
+import { prisma } from '../prisma.ts';
+import {
+    InputError, oneOf, optionalDate, optionalText, readInput, requiredDate, requiredText
+} from '../input.ts';
 
-const prisma = new PrismaClient();
+const fields = {
+    title: requiredText('Le titre du poste est requis'),
+    company: requiredText("Le nom de l'entreprise est requis"),
+    type: oneOf('Type', ['stage', 'emploi']),
+    status: oneOf('Statut', ['applied', 'interview', 'rejected', 'accepted']),
+    applicationDate: requiredDate,
+    interviewDate: optionalDate,
+    followUpDate: optionalDate,
+    notes: optionalText,
+    contactName: optionalText,
+    contactEmail: optionalText,
+    contactPhone: optionalText,
+    jobUrl: optionalText,
+    salary: optionalText,
+    location: optionalText
+};
 
 // Récupérer toutes les candidatures
 const getApplications = async (req, res) => {
@@ -42,59 +60,8 @@ const getApplications = async (req, res) => {
 // Créer une nouvelle candidature
 const createApplication = async (req, res) => {
     try {
-        const { 
-            title, company, type, status, applicationDate, 
-            interviewDate, notes, contactName, contactEmail, contactPhone, 
-            jobUrl, salary, location, followUpDate 
-        } = req.body;
-
-        // Validation
-        if (!title || title.trim() === '') {
-            return res.status(400).json({
-                error: "Le titre du poste est requis"
-            });
-        }
-
-        if (!company || company.trim() === '') {
-            return res.status(400).json({
-                error: "Le nom de l'entreprise est requis"
-            });
-        }
-
-        // Validation du type
-        const validTypes = ['stage', 'emploi'];
-        if (!type || !validTypes.includes(type)) {
-            return res.status(400).json({
-                error: "Type invalide. Les valeurs autorisées sont : 'stage', 'emploi'"
-            });
-        }
-
-        // Validation du statut
-        const validStatuses = ['applied', 'interview', 'rejected', 'accepted'];
-        if (status && !validStatuses.includes(status)) {
-            return res.status(400).json({
-                error: "Statut invalide. Les valeurs autorisées sont : 'applied', 'interview', 'rejected', 'accepted'"
-            });
-        }
-
         const application = await prisma.application.create({
-            data: {
-                title: title.trim(),
-                company: company.trim(),
-                type,
-                status: status || 'applied',
-                applicationDate: applicationDate ? new Date(applicationDate) : new Date(),
-                interviewDate: interviewDate ? new Date(interviewDate) : null,
-                notes: notes?.trim() || null,
-                contactName: contactName?.trim() || null,
-                contactEmail: contactEmail?.trim() || null,
-                contactPhone: contactPhone?.trim() || null,
-                jobUrl: jobUrl?.trim() || null,
-                salary: salary?.trim() || null,
-                location: location?.trim() || null,
-                followUpDate: followUpDate ? new Date(followUpDate) : null,
-                userId: req.userId
-            }
+            data: { ...readInput(fields, req.body, ['title', 'company', 'type']), userId: req.userId }
         });
 
         res.status(201).json({
@@ -102,6 +69,7 @@ const createApplication = async (req, res) => {
             application
         });
     } catch (error) {
+        if (error instanceof InputError) return res.status(400).json({ error: error.message });
         console.error("Erreur lors de la création de la candidature :", error);
         res.status(500).json({ error: "Erreur lors de la création de la candidature" });
     }
@@ -111,7 +79,6 @@ const createApplication = async (req, res) => {
 const updateApplication = async (req, res) => {
     try {
         const { id } = req.params;
-        const updateData = req.body;
 
         // Vérifier que la candidature existe et appartient à l'utilisateur
         const existingApplication = await prisma.application.findFirst({
@@ -127,23 +94,9 @@ const updateApplication = async (req, res) => {
             });
         }
 
-        // Construire l'objet de mise à jour
-        const cleanUpdateData = {};
-        Object.keys(updateData).forEach(key => {
-            if (updateData[key] !== undefined) {
-                if (['applicationDate', 'interviewDate', 'followUpDate'].includes(key)) {
-                    cleanUpdateData[key] = updateData[key] ? new Date(updateData[key]) : null;
-                } else if (typeof updateData[key] === 'string') {
-                    cleanUpdateData[key] = updateData[key].trim() || null;
-                } else {
-                    cleanUpdateData[key] = updateData[key];
-                }
-            }
-        });
-
         const application = await prisma.application.update({
             where: { id },
-            data: cleanUpdateData
+            data: readInput(fields, req.body)
         });
 
         res.json({
@@ -151,6 +104,7 @@ const updateApplication = async (req, res) => {
             application
         });
     } catch (error) {
+        if (error instanceof InputError) return res.status(400).json({ error: error.message });
         console.error("Erreur lors de la mise à jour de la candidature :", error);
         res.status(500).json({ error: "Erreur lors de la mise à jour de la candidature" });
     }
@@ -232,7 +186,7 @@ const getApplicationStats = async (req, res) => {
     }
 };
 
-module.exports = {
+export {
     getApplications,
     createApplication,
     updateApplication,

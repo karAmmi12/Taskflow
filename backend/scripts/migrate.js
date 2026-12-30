@@ -1,7 +1,7 @@
 // Applique les migrations. S'arrête sans rien modifier si l'historique doit d'abord être rétabli.
-require('dotenv').config({ quiet: true });
-const { readMigrationState } = require('./migration-state');
-const { prismaCli } = require('./prisma-cli');
+import 'dotenv/config';
+import { readMigrationState } from './migration-state.js';
+import { prismaCli } from './prisma-cli.js';
 
 (async () => {
     const { needsBaseline } = await readMigrationState();

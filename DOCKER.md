@@ -112,6 +112,14 @@ npm test           # API, migrations, sauvegarde et restauration
 npm run test:e2e   # parcours dans un vrai navigateur
 ```
 
+## Comptes
+
+Les inscriptions sont fermées, sauf avec `REGISTRATION_OPEN=true`. Pour créer un compte malgré tout :
+
+```bash
+docker compose exec backend npm run user:create -- <email> <nom>
+```
+
 ## Migrations
 
 Le démarrage applique les migrations avec `npm run db:migrate`. `prisma db push` n'est plus utilisé.
