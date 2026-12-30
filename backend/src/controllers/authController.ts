@@ -1,12 +1,9 @@
 import bcrypt from 'bcrypt';
 import type { Request, Response } from 'express';
-import jwt from 'jsonwebtoken';
 import { createAccount } from '../accounts.ts';
 import { InputError } from '../input.ts';
 import { prisma } from '../prisma.ts';
-
-const createToken = (user: { id: string; email: string }) =>
-    jwt.sign({ userId: user.id, email: user.email }, process.env.JWT_SECRET!, { expiresIn: '7d' });
+import { closeSession, openSession } from '../session.ts';
 
 // Fermées tant que l'hébergeur ne les ouvre pas explicitement.
 const registrationOpen = () => process.env.REGISTRATION_OPEN === 'true';
@@ -21,7 +18,8 @@ export const register = async (req: Request, res: Response) => {
         return;
     }
     const user = await createAccount(req.body);
-    res.status(201).json({ message: 'Utilisateur créé avec succès', user, token: createToken(user) });
+    openSession(req, res, user.id);
+    res.status(201).json({ message: 'Utilisateur créé avec succès', user });
 };
 
 export const login = async (req: Request, res: Response) => {
@@ -33,11 +31,13 @@ export const login = async (req: Request, res: Response) => {
     if (!user || !(await bcrypt.compare(password, user.password))) {
         throw new InputError('Email ou mot de passe incorrect');
     }
-    res.json({
-        message: 'Connexion réussie',
-        user: { id: user.id, email: user.email, name: user.name },
-        token: createToken(user)
-    });
+    openSession(req, res, user.id);
+    res.json({ message: 'Connexion réussie', user: { id: user.id, email: user.email, name: user.name } });
+};
+
+export const logout = (req: Request, res: Response) => {
+    closeSession(req, res);
+    res.json({ message: 'Déconnexion réussie' });
 };
 
 export const getProfile = async (req: Request & { userId?: string }, res: Response) => {

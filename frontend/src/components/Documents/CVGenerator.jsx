@@ -4,9 +4,6 @@ import { FileText, Wand2, Loader2, AlertCircle, Palette, Layout, Sparkles, Crown
 const downloadDocument = async (documentId, filename) => {
   try {
     const response = await fetch(`/api/documents/download/${documentId}`, {
-      headers: {
-        'Authorization': `Bearer ${localStorage.getItem('token')}`
-      }
     });
 
     if (response.ok) {
@@ -86,7 +83,6 @@ const CVGenerator = ({ userProfile, onDocumentGenerated }) => {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
         },
         body: JSON.stringify({
           templateId: selectedTemplate,

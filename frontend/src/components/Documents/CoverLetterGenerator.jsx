@@ -52,9 +52,6 @@ const CoverLetterGenerator = ({ userProfile, onDocumentGenerated, aiEnabled }) =
     setLoadingOffers(true);
     try {
       const response = await fetch('/api/job-offers?limit=20', {
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
-        }
       });
 
       if (response.ok) {
@@ -99,7 +96,6 @@ const CoverLetterGenerator = ({ userProfile, onDocumentGenerated, aiEnabled }) =
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
         },
         body: JSON.stringify({
           jobOffer: {
@@ -142,9 +138,6 @@ const CoverLetterGenerator = ({ userProfile, onDocumentGenerated, aiEnabled }) =
   const downloadDocument = async (documentId, filename) => {
     try {
       const response = await fetch(`/api/documents/download/${documentId}`, {
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
-        }
       });
 
       if (response.ok) {

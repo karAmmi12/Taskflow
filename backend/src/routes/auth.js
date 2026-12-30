@@ -1,7 +1,7 @@
 import express from 'express';
 import { rateLimit } from 'express-rate-limit';
-import { getConfig, register, login, getProfile } from '../controllers/authController.ts';
-import authMiddleware from '../middleware/auth.js';
+import { getConfig, register, login, logout, getProfile } from '../controllers/authController.ts';
+import { requireSession } from '../session.ts';
 
 const router = express.Router();
 
@@ -18,6 +18,7 @@ const registerLimit = limit({ windowMs: 60 * 60 * 1000, limit: 20 });
 router.get('/config', getConfig);
 router.post('/register', registerLimit, register);
 router.post('/login', loginLimit, login);
-router.get('/profile', authMiddleware, getProfile);
+router.post('/logout', logout);
+router.get('/profile', requireSession, getProfile);
 
 export default router;

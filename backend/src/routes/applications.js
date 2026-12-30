@@ -3,11 +3,11 @@ import {
     changeEvent, createApplication, createEvent, deleteApplication, getApplication, getApplications,
     getApplicationStats, removeEvent, updateApplication
 } from '../controllers/applicationController.ts';
-import authMiddleware from '../middleware/auth.js';
+import { requireSession } from '../session.ts';
 
 const router = express.Router();
 
-router.use(authMiddleware);
+router.use(requireSession);
 
 router.get('/', getApplications);
 router.get('/stats', getApplicationStats);

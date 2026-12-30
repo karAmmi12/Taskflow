@@ -9,7 +9,8 @@
     "db:up": "docker compose -f docker-compose.local.yml up -d --wait",
     "db:down": "docker compose -f docker-compose.local.yml down",
     "dev": "npm run db:up && node scripts/dev-local.mjs",
-    "test": "npm run db:up && npm test --prefix backend",
+    "example": "node scripts/example-account.mjs",
+    "test": "npm run db:up && npm test --prefix backend && npm test --prefix frontend",
     "test:e2e": "npm run db:up && playwright test"
   },
   "devDependencies": {

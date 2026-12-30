@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test';
 import { addOffer, signIn } from './session.mjs';
 
-test('une offre gardée devient une candidature, puis avance', async ({ page, request }) => {
-    const user = await signIn(page, request);
+test('une offre gardée devient une candidature, puis avance', async ({ page }) => {
+    const user = await signIn(page);
     await addOffer(user.id, 'Développeur React');
 
     await page.goto('/job-offers');
@@ -25,8 +25,8 @@ test('une offre gardée devient une candidature, puis avance', async ({ page, re
     await expect(page.getByRole('heading', { name: 'Candidatures envoyées (1)' })).toBeVisible();
 });
 
-test('une date d’envoi oubliée est affichée comme inconnue', async ({ page, request }) => {
-    await signIn(page, request);
+test('une date d’envoi oubliée est affichée comme inconnue', async ({ page }) => {
+    await signIn(page);
     await page.goto('/applications');
     await page.getByRole('button', { name: /nouvelle candidature/i }).click();
     await page.locator('[name=title]').fill('Dév');

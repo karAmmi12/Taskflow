@@ -44,7 +44,10 @@ const getJobOffers = async (req, res) => {
             take: limit
         });
 
+        const total = await prisma.jobOffer.count({ where: filters });
+
         res.json({
+            total,
             offers: offers.map(offer => ({
                 ...withChoice(offer),
                 alertTitle: offer.alert.title
