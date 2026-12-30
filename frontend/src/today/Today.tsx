@@ -5,7 +5,8 @@ import type { Application } from '../api/types';
 import { APP_NAME } from '../brand';
 import { longDate, plural, today, toIsoDate } from '../domain/days';
 import { dueItems } from '../domain/due';
-import { threadsOf, type Thread } from '../domain/thread';
+import { summary } from '../domain/summary';
+import { threadsOf } from '../domain/thread';
 import Button from '../ui/Button';
 import Section from '../ui/Section';
 import Shell from '../ui/Shell';
@@ -16,16 +17,6 @@ import Threads from './Threads';
 const link = 'font-semibold underline underline-offset-4 decoration-line hover:decoration-ink';
 // « 30 décembre » reste entier quand le titre passe à la ligne.
 const heading = (text: string) => text[0].toUpperCase() + text.slice(1).replace(/(\d+) /, '$1\u00a0');
-
-const summary = (due: number, threads: Thread[]) => {
-  const waiting = threads.filter((thread) => thread.waiting);
-  const longest = Math.max(...waiting.map(({ silence }) => silence!));
-  const first = due === 0 ? "Rien à faire aujourd'hui." : `${plural(due, 'chose')} à faire.`;
-  if (waiting.length === 0) return first;
-  return waiting.length === 1
-    ? `${first} Une candidature attend un signe depuis ${plural(longest, 'jour')}.`
-    : `${first} ${waiting.length} candidatures attendent un signe, la plus ancienne depuis ${plural(longest, 'jour')}.`;
-};
 
 const early = (applications: Application[]) => {
   const count = (step: string) => applications.filter((application) => application.step === step).length;

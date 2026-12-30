@@ -68,7 +68,7 @@ export const threadOf = (application: Application, now: Day): Thread => {
   if (start !== null) marks.unshift({ id: 'sent', kind: 'sent', day: start, done: true, due: false, label: 'Envoi' });
 
   return {
-    waiting: silence !== null && silence > 0 && !nextInterview(marks, now),
+    waiting: sent && silence !== 0 && !nextInterview(marks, now),
     id, title, company, sent, start, lastSign, silence, marks,
     status: statusOf(now, { sent, unsure: !latest && sentCertainty === 'to_confirm', marks, silence, interviewed: signs.length > 0 }),
   };

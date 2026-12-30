@@ -24,7 +24,7 @@ test('l’écran dit quoi faire, et une action faite peut être annulée', async
     await due.getByRole('button', { name: 'Annuler' }).click();
     await expect(due.locator('li')).toHaveCount(3);
 
-    await expect(page.getByText('4 candidatures attendent un signe')).toBeVisible();
+    await expect(page.getByText('3 choses à faire. 5 candidatures attendent un signe, dont une sans date connue. Le plus long silence mesuré : 38 jours.')).toBeVisible();
     await expect(due.locator('li').first()).toContainText('en retard de 2 jours');
 
     const threads = page.getByRole('region', { name: 'Le silence, jour par jour' });

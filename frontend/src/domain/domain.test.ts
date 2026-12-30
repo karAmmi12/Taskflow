@@ -2,6 +2,7 @@ import { expect, test } from 'vitest';
 import type { Application, ApplicationEvent, Task } from '../api/types';
 import { dayOf, longDate, relativeDay, toIsoDate } from './days';
 import { dueItems } from './due';
+import { summary } from './summary';
 import { threadOf, threadsOf } from './thread';
 
 const now = dayOf('2026-12-30T00:00:00.000Z');
@@ -78,4 +79,17 @@ test('à faire : retards et jour même, sans le futur, le fait ni les candidatur
   expect(dueItems(list, tasks, now).map(({ title, detail }) => [title, detail])).toEqual([
     ['Relancer Doctolib', 'Dév'], ['Refaire le CV', 'Doctolib'], ['Entretien avec Alan', 'Dév'],
   ]);
+});
+
+test('la phrase d’ouverture compte les candidatures sans date, sans inventer leur durée', () => {
+  const of = (...dates: (string | null)[]) => summary(0, dates.map((date) => threadOf(application(date), now))).replace("Rien à faire aujourd'hui.", '').trim();
+  expect(of()).toBe('');
+  expect(of('2026-12-30')).toBe('');
+  expect(of('2026-12-29')).toBe('Une candidature attend un signe depuis 1 jour.');
+  expect(of(null)).toBe('Une candidature attend un signe, sans date connue.');
+  expect(of('2026-12-20', '2026-12-10')).toBe('2 candidatures attendent un signe, la plus ancienne depuis 20 jours.');
+  expect(of('2026-12-20', null)).toBe('2 candidatures attendent un signe, dont une sans date connue. Le plus long silence mesuré : 10 jours.');
+  expect(of(null, null)).toBe('2 candidatures attendent un signe, toutes sans date connue.');
+  const early = { ...application(null, [], { step: 'preparing', sentCertainty: null }), events: [event('interview', '2026-12-20', { done: false })] };
+  expect(threadOf(early, now).waiting).toBe(false);
 });
