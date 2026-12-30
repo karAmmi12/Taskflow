@@ -204,7 +204,7 @@ const Dashboard = () => {
           isOpen={isModalOpen}
           onClose={() => setIsModalOpen(false)}
           onSubmit={handleModalSubmit}
-          initialData={editingTask}
+          task={editingTask}
         />
       )}
     </div>

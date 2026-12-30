@@ -3,7 +3,7 @@ import { tasksApi } from '../services/api';
 
 const useTaskStore = create((set, get) => ({
     tasks: [],
-    stats: { todo: 0, inProgress: 0, done: 0, total: 0},
+    stats: { todo: 0, in_progress: 0, done: 0, total: 0},
     loading : false,
     error: null,
     filters: {
@@ -57,7 +57,7 @@ const useTaskStore = create((set, get) => ({
         {
             const response = await tasksApi.createTask(taskData);
             set((state) => ({
-                tasks: [...state.tasks, response.data]
+                tasks: [response.data.task, ...state.tasks]
             }));
             get().fetchStats();
             return { success: true };

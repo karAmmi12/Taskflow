@@ -93,6 +93,7 @@ const TaskCard = ({ task, onEdit, onDelete }) => {
         {/* Actions */}
         <div className="flex items-center space-x-2">
           <button
+            aria-label="Modifier"
             onClick={(e) => {
               e.stopPropagation();
               onEdit(task);
@@ -103,6 +104,7 @@ const TaskCard = ({ task, onEdit, onDelete }) => {
             <Edit2 className="w-4 h-4" />
           </button>
           <button
+            aria-label="Supprimer"
             onClick={(e) => {
               e.stopPropagation();
               onDelete(task.id);
