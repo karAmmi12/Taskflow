@@ -49,7 +49,7 @@ app.use((error: Error & { status?: number }, req: Request, res: Response, next: 
         return;
     }
     if (error instanceof InputError) {
-        res.status(400).json({ error: error.message });
+        res.status(error.status).json({ error: error.message });
         return;
     }
     // Erreurs de lecture du corps : JSON invalide, trop volumineux…

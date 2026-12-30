@@ -1,4 +1,5 @@
 import { Calendar, MapPin, Phone, Mail, ExternalLink, Edit2, Trash2, Briefcase, GraduationCap, Euro } from 'lucide-react';
+import { stepLabel } from '../../domain/steps';
 
 const ApplicationCard = ({ application, onEdit, onDelete }) => {
   const formatDate = (date) => {
@@ -10,19 +11,13 @@ const ApplicationCard = ({ application, onEdit, onDelete }) => {
     });
   };
 
-  const statusColors = {
-    applied: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
+  const stepColors = {
     interview: 'bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-400',
-    rejected: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
+    proposal: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
     accepted: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400',
+    rejected: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400',
   };
-
-  const statusLabels = {
-    applied: 'Candidature envoyée',
-    interview: 'Entretien',
-    rejected: 'Refusée',
-    accepted: 'Acceptée',
-  };
+  const defaultColor = 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400';
 
   const typeIcons = {
     stage: GraduationCap,
@@ -68,26 +63,31 @@ const ApplicationCard = ({ application, onEdit, onDelete }) => {
         </div>
       </div>
 
-      {/* Status */}
+      {/* Step */}
       <div className="mb-4">
-        <span className={`inline-flex px-3 py-1 rounded-full text-sm font-medium ${statusColors[application.status]}`}>
-          {statusLabels[application.status]}
+        <span className={`inline-flex px-3 py-1 rounded-full text-sm font-medium ${stepColors[application.step] || defaultColor}`}>
+          {stepLabel(application.step)}
         </span>
       </div>
 
       {/* Details */}
       <div className="space-y-3 mb-4">
-        {/* Application Date */}
-        <div className="flex items-center space-x-2 text-sm text-slate-600 dark:text-slate-400">
-          <Calendar className="w-4 h-4" />
-          <span>Candidature: {formatDate(application.applicationDate)}</span>
-        </div>
+        {/* Sending Date */}
+        {application.sentCertainty && (
+          <div className="flex items-center space-x-2 text-sm text-slate-600 dark:text-slate-400">
+            <Calendar className="w-4 h-4" />
+            <span>
+              Envoi : {formatDate(application.sentOn) ?? 'date inconnue'}
+              {application.sentCertainty === 'to_confirm' && ' (à confirmer)'}
+            </span>
+          </div>
+        )}
 
         {/* Interview Date */}
-        {application.interviewDate && (
+        {application.interviewOn && (
           <div className="flex items-center space-x-2 text-sm text-slate-600 dark:text-slate-400">
             <Calendar className="w-4 h-4 text-yellow-500" />
-            <span>Entretien: {formatDate(application.interviewDate)}</span>
+            <span>Entretien: {formatDate(application.interviewOn)}</span>
           </div>
         )}
 
@@ -154,9 +154,9 @@ const ApplicationCard = ({ application, onEdit, onDelete }) => {
         </div>
 
         {/* Follow up date */}
-        {application.followUpDate && (
+        {application.followUpOn && (
           <div className="text-xs text-slate-500 dark:text-slate-400">
-            Relance: {formatDate(application.followUpDate)}
+            Relance: {formatDate(application.followUpOn)}
           </div>
         )}
       </div>

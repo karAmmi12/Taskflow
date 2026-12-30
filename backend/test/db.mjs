@@ -8,6 +8,7 @@ export const CONTAINER = 'taskflow-local-postgres-1';
 // Adresse fixe : les tests ne peuvent viser que la base Docker locale.
 export const urlFor = (db) => `postgresql://taskflow_local:taskflow_local@127.0.0.1:55432/${db}`;
 
+/** @returns {Promise<any>} */
 export const query = async (db, sql, values) => {
     const client = new pg.Client({ connectionString: urlFor(db) });
     await client.connect();

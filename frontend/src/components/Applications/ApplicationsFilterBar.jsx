@@ -1,4 +1,5 @@
 import { Search, Plus, BarChart3 } from 'lucide-react';
+import { STEPS } from '../../domain/steps';
 
 const ApplicationsFilterBar = ({ filters, onFilterChange, onReset, onNewApplication, stats }) => {
   return (
@@ -20,17 +21,16 @@ const ApplicationsFilterBar = ({ filters, onFilterChange, onReset, onNewApplicat
 
           {/* Status Filter */}
           <select
-            value={filters.status || ''}
+            value={filters.step || ''}
             onChange={(e) =>
-              onFilterChange({ status: e.target.value || null })
+              onFilterChange({ step: e.target.value || null })
             }
             className="px-4 py-2.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all text-slate-900 dark:text-slate-900 dark:text-white"
           >
-            <option value="">Tous les statuts</option>
-            <option value="applied">Candidature envoyée</option>
-            <option value="interview">Entretien</option>
-            <option value="rejected">Refusée</option>
-            <option value="accepted">Acceptée</option>
+            <option value="">Toutes les étapes</option>
+            {STEPS.map(({ code, label }) => (
+              <option key={code} value={code}>{label}</option>
+            ))}
           </select>
 
           {/* Type Filter */}
@@ -47,7 +47,7 @@ const ApplicationsFilterBar = ({ filters, onFilterChange, onReset, onNewApplicat
           </select>
 
           {/* Reset button */}
-          {(filters.search || filters.status || filters.type) && (
+          {(filters.search || filters.step || filters.type) && (
             <button
               onClick={onReset}
               className="px-4 py-2.5 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition-colors whitespace-nowrap"

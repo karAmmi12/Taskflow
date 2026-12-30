@@ -1,6 +1,15 @@
+import { choiceInclude, choiceOf, pursueOffer, releaseOffer } from '../candidature.ts';
+import { InputError } from '../input.ts';
 import { prisma } from '../prisma.ts';
 import alertProcessor from '../services/alertProcessor.js';
 import jobSearchService from '../services/jobSearchService.js';
+
+// Ce que l'utilisateur a décidé se lit sur la candidature liée à l'offre.
+const withChoice = (offer) => {
+    const { application, ...rest } = offer;
+    const choice = choiceOf(offer);
+    return { ...rest, isSaved: choice === 'kept', isApplied: choice === 'sent' };
+};
 
 // Récupérer les offres d'emploi de l'utilisateur
 const getJobOffers = async (req, res) => {
@@ -14,13 +23,14 @@ const getJobOffers = async (req, res) => {
         if (alertId) filters.alertId = alertId;
         if (source) filters.source = source;
         if (isRead !== undefined) filters.isRead = isRead === 'true';
-        if (isSaved !== undefined) filters.isSaved = isSaved === 'true';
+        if (isSaved !== undefined) filters.applicationId = isSaved === 'true' ? { not: null } : null;
         if (minScore) filters.matchScore = { gte: parseInt(minScore) };
 
         const offers = await prisma.jobOffer.findMany({
             where: filters,
             include: {
-                alert: { select: { title: true } }
+                alert: { select: { title: true } },
+                ...choiceInclude
             },
             orderBy: [
                 { matchScore: 'desc' },
@@ -31,7 +41,7 @@ const getJobOffers = async (req, res) => {
 
         res.json({
             offers: offers.map(offer => ({
-                ...offer,
+                ...withChoice(offer),
                 alertTitle: offer.alert.title
             })),
             count: offers.length
@@ -56,21 +66,22 @@ const updateJobOfferStatus = async (req, res) => {
             return res.status(404).json({ error: "Offre non trouvée" });
         }
 
-        const updateData = {};
-        if (isRead !== undefined) updateData.isRead = isRead;
-        if (isSaved !== undefined) updateData.isSaved = isSaved;
-        if (isApplied !== undefined) updateData.isApplied = isApplied;
+        if (isApplied === true) await pursueOffer(req.userId, id, 'sent');
+        else if (isSaved === true) await pursueOffer(req.userId, id, 'spotted');
+        else if (isApplied === false || isSaved === false) await releaseOffer(req.userId, id);
 
         const updatedOffer = await prisma.jobOffer.update({
             where: { id },
-            data: updateData
+            data: { isRead: typeof isRead === 'boolean' ? isRead : undefined },
+            include: choiceInclude
         });
 
         res.json({
             message: "Statut mis à jour avec succès",
-            offer: updatedOffer
+            offer: withChoice(updatedOffer)
         });
     } catch (error) {
+        if (error instanceof InputError) return res.status(error.status).json({ error: error.message });
         console.error("Erreur mise à jour offre :", error);
         res.status(500).json({ error: "Erreur lors de la mise à jour" });
     }
@@ -128,21 +139,13 @@ const getOfferStats = async (req, res) => {
             }
         });
 
-        // Compter les offres sauvegardées
-        const savedCount = await prisma.jobOffer.count({
-            where: { 
-                userId,
-                isSaved: true 
-            }
+        // Offres gardées et candidatures envoyées
+        const chosen = await prisma.jobOffer.findMany({
+            where: { userId, applicationId: { not: null } },
+            select: choiceInclude
         });
-
-        // Compter les candidatures envoyées
-        const appliedCount = await prisma.jobOffer.count({
-            where: { 
-                userId,
-                isApplied: true 
-            }
-        });
+        const appliedCount = chosen.filter(offer => choiceOf(offer) === 'sent').length;
+        const savedCount = chosen.length - appliedCount;
 
         // Compter les offres récentes (7 derniers jours)
         const recentOffers = await prisma.jobOffer.count({

@@ -61,7 +61,7 @@ const useJobOfferStore = create((set, get) => ({
             const response = await jobOffersApi.updateOfferStatus(offerId, statusData);
             set((state) => ({
                 offers: state.offers.map((offer) =>
-                    offer.id === offerId ? { ...offer, ...statusData } : offer
+                    offer.id === offerId ? { ...offer, ...response.data.offer } : offer
                 ),
             }));
             get().fetchStats();
