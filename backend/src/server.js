@@ -209,31 +209,35 @@ app.use('/api', (req, res) => {
     });
 });
 
-// Démarrer le serveur
-const PORT = process.env.BACKEND_PORT || 5000;
-app.listen(PORT, '0.0.0.0', () => {
-    console.log(`🚀 Serveur démarré sur le port ${PORT}`);
-    console.log(`📋 Routes disponibles:`);
-    console.log(`   GET  /`);
-    console.log(`   GET  /health`);
-    console.log(`   *    /api/auth/*`);
-    console.log(`   *    /api/tasks/*`);
-    console.log(`   *    /api/applications/*`);
-    console.log(`   *    /api/job-alerts/*`);
-    console.log(`   *    /api/job-offers/*`);
-    console.log(`   *    /api/documents/*`);
-    console.log(`   *    /api/profiles/*`);
-});
+module.exports = app;
 
-// Fermeture propre
-process.on("SIGINT", async () => {
-    console.log('🛑 Arrêt du serveur...');
-    await prisma.$disconnect();
-    process.exit(0);
-});
+// Démarrer le serveur, sauf si l'app est importée par un test
+if (require.main === module) {
+    const PORT = process.env.BACKEND_PORT || 5000;
+    app.listen(PORT, '0.0.0.0', () => {
+        console.log(`🚀 Serveur démarré sur le port ${PORT}`);
+        console.log(`📋 Routes disponibles:`);
+        console.log(`   GET  /`);
+        console.log(`   GET  /health`);
+        console.log(`   *    /api/auth/*`);
+        console.log(`   *    /api/tasks/*`);
+        console.log(`   *    /api/applications/*`);
+        console.log(`   *    /api/job-alerts/*`);
+        console.log(`   *    /api/job-offers/*`);
+        console.log(`   *    /api/documents/*`);
+        console.log(`   *    /api/profiles/*`);
+    });
 
-process.on("SIGTERM", async () => {
-    console.log('🛑 Arrêt du serveur...');
-    await prisma.$disconnect();
-    process.exit(0);
-});
+    // Fermeture propre
+    process.on("SIGINT", async () => {
+        console.log('🛑 Arrêt du serveur...');
+        await prisma.$disconnect();
+        process.exit(0);
+    });
+
+    process.on("SIGTERM", async () => {
+        console.log('🛑 Arrêt du serveur...');
+        await prisma.$disconnect();
+        process.exit(0);
+    });
+}

@@ -1,0 +1,23 @@
+# Base PostgreSQL isolée pour le développement et les tests sur cette machine.
+# Identifiants sans valeur : le port n'est ouvert que sur 127.0.0.1.
+name: taskflow-local
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: taskflow_local
+      POSTGRES_PASSWORD: taskflow_local
+      POSTGRES_DB: taskflow_dev
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U taskflow_local -d taskflow_dev"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  postgres_data:
