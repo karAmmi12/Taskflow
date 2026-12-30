@@ -1,0 +1,37 @@
+// Démarre l'API et l'interface sur cette machine, avec la base Docker isolée.
+// Les fichiers .env ne décident ni de la base, ni du secret, ni des ports.
+import { spawn, spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const root = fileURLToPath(new URL('..', import.meta.url));
+const { DB_NAME = 'taskflow_dev', API_PORT = '5050', WEB_PORT = '5173' } = process.env;
+
+const env = {
+    ...process.env,
+    NODE_ENV: 'development',
+    BACKEND_PORT: API_PORT,
+    DATABASE_URL: `postgresql://taskflow_local:taskflow_local@127.0.0.1:55432/${DB_NAME}`,
+    JWT_SECRET: 'secret-local-sans-valeur',
+    VITE_API_URL: '/api',
+    API_PROXY_TARGET: `http://127.0.0.1:${API_PORT}`
+};
+
+const migration = spawnSync(process.execPath, ['scripts/migrate.js'], { cwd: `${root}backend`, env, stdio: 'inherit' });
+if (migration.status !== 0) process.exit(migration.status ?? 1);
+
+const children = [
+    spawn(process.execPath, ['--watch-path=src', 'src/server.js'], { cwd: `${root}backend`, env, stdio: 'inherit' }),
+    spawn(process.execPath, ['node_modules/vite/bin/vite.js', '--host', '127.0.0.1', '--port', WEB_PORT, '--strictPort'],
+        { cwd: `${root}frontend`, env, stdio: 'inherit' })
+];
+
+let stopping = false;
+const stop = (code) => {
+    if (stopping) return;
+    stopping = true;
+    children.forEach((child) => child.kill());
+    process.exitCode = code;
+};
+children.forEach((child) => child.on('exit', (code) => stop(code ?? 0)));
+process.on('SIGINT', () => stop(0));
+process.on('SIGTERM', () => stop(0));
