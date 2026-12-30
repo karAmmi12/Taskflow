@@ -45,6 +45,7 @@ api.interceptors.response.use(
 
 //Auth API
 export const authAPI = {
+    getConfig: () => api.get('auth/config'),
     register: (data) => api.post('auth/register', data),
     login: (data) => api.post('auth/login', data),
     getProfile: () => api.get('auth/profile')

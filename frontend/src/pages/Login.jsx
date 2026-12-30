@@ -2,12 +2,14 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { CheckSquare, Mail, Lock, AlertCircle, Loader2 } from 'lucide-react';
 import useAuthStore from '../store/authStore';
+import useRegistrationOpen from '../hooks/useRegistrationOpen';
 import Logo from '../components/Layout/Logo';
 
 
 const Login = () => {
   const navigate = useNavigate();
   const { login, loading, error, clearError } = useAuthStore();
+  const registrationOpen = useRegistrationOpen();
   
   const [formData, setFormData] = useState({
     email: '',
@@ -114,15 +116,17 @@ const Login = () => {
           </form>
 
           {/* Link to register */}
-          <p className="mt-6 text-center text-sm text-slate-600 dark:text-slate-400">
-            Pas encore de compte ?{' '}
-            <Link
-              to="/register"
-              className="text-primary-500 hover:text-primary-600 font-medium"
-            >
-              Créer un compte
-            </Link>
-          </p>
+          {registrationOpen && (
+            <p className="mt-6 text-center text-sm text-slate-600 dark:text-slate-400">
+              Pas encore de compte ?{' '}
+              <Link
+                to="/register"
+                className="text-primary-500 hover:text-primary-600 font-medium"
+              >
+                Créer un compte
+              </Link>
+            </p>
+          )}
         </div>
       </div>
     </div>
