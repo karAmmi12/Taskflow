@@ -1,8 +1,6 @@
-const { PrismaClient } = require("@prisma/client");
-const documentGenerator = require('../services/documentGeneratorService');
-const fs = require('fs');
-
-const prisma = new PrismaClient();
+import { prisma } from '../prisma.ts';
+import documentGenerator from '../services/documentGeneratorService.js';
+import fs from 'fs';
 
 const testAIConnection = async (req, res) => {
     try {
@@ -242,7 +240,7 @@ const getTemplates = async (req, res) => {
     }
 };
 
-module.exports = {
+export {
     generateCV,
     generateCoverLetter,
     downloadDocument,

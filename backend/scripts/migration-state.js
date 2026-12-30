@@ -1,4 +1,4 @@
-const { PrismaClient } = require('@prisma/client');
+import { PrismaClient } from '@prisma/client';
 
 // Migrations dont une base créée par `prisma db push` contient déjà les objets.
 const BASELINE = [
@@ -35,4 +35,4 @@ const readMigrationState = async () => {
     }
 };
 
-module.exports = { readMigrationState };
+export { readMigrationState };

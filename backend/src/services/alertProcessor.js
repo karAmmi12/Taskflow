@@ -1,7 +1,5 @@
-const { PrismaClient } = require('@prisma/client');
-const jobSearchService = require('./jobSearchService');
-
-const prisma = new PrismaClient();
+import { prisma } from '../prisma.ts';
+import jobSearchService from './jobSearchService.js';
 
 class AlertProcessor {
         // Traiter une alerte spécifique
@@ -17,7 +15,7 @@ class AlertProcessor {
                 return { processed: false };
             }
 
-            console.log(`📋 Traitement de l'alerte: "${alert.title}" (User: ${alert.user.email})`);
+            console.log(`📋 Traitement de l'alerte: "${alert.title}"`);
             console.log(`🔍 Critères: ${alert.keywords.join(', ')} | ${alert.location || 'Toute la France'}`);
 
             // Rechercher les nouvelles offres
@@ -193,4 +191,4 @@ class AlertProcessor {
     }
 }
 
-module.exports = new AlertProcessor();
+export default new AlertProcessor();

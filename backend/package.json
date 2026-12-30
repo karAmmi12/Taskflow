@@ -2,41 +2,49 @@
   "name": "backend",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
   "scripts": {
     "test": "vitest run",
-    "start": "node src/server.js",
-    "dev": "nodemon src/server.js",
+    "start": "node src/server.ts",
+    "dev": "node --watch-path=src src/server.ts",
     "db:migrate": "node scripts/migrate.js",
     "db:baseline": "node scripts/baseline.js",
     "prisma-migrate": "npx prisma migrate dev",
-    "prisma-studio": "npx prisma studio"
+    "prisma-studio": "npx prisma studio",
+    "typecheck": "tsc",
+    "user:create": "node scripts/create-user.ts"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "dependencies": {
     "@huggingface/inference": "^4.11.3",
-    "@prisma/client": "^6.17.0",
+    "@prisma/client": "^6.19.3",
     "axios": "^1.6.0",
     "bcrypt": "^6.0.0",
-    "bcryptjs": "^3.0.2",
-    "child_process": "^1.0.2",
     "cors": "^2.8.5",
     "dotenv": "^17.2.3",
     "express": "^5.1.0",
+    "express-rate-limit": "^8.7.6",
     "fs-extra": "^11.3.2",
     "jsonwebtoken": "^9.0.2",
     "node-cron": "^4.2.1",
-    "prisma": "^6.17.0"
+    "prisma": "^6.19.3"
   },
   "devDependencies": {
-    "nodemon": "^3.1.10",
+    "@types/bcrypt": "^6.0.0",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
+    "@types/supertest": "^7.2.1",
     "pg": "^8.23.1",
     "supertest": "^7.3.2",
+    "typescript": "^7.1.2",
     "vitest": "^5.1.2"
   },
   "engines": {
     "node": ">=24"
-  }
+  },
+  "type": "module"
 }

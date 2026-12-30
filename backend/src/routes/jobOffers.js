@@ -1,13 +1,13 @@
-const express = require('express');
-const {
+import express from 'express';
+import {
     getJobOffers,
     updateJobOfferStatus,
     processAlert,
     getOfferStats,
     deleteJobOffer,
-} = require('../controllers/jobOfferController');
+} from '../controllers/jobOfferController.js';
 
-const authMiddleware = require('../middleware/auth');
+import authMiddleware from '../middleware/auth.js';
 
 const router = express.Router();
 
@@ -20,4 +20,4 @@ router.put('/:id/status', updateJobOfferStatus);
 router.post('/process/:alertId', processAlert);
 router.delete('/:id', deleteJobOffer);
 
-module.exports = router;
+export default router;

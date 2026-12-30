@@ -1,6 +1,16 @@
-const { PrismaClient } = require("@prisma/client");
+import { prisma } from '../prisma.ts';
+import { InputError, boolean, oneOf, optionalText, readInput, requiredText, textList } from '../input.ts';
 
-const prisma = new PrismaClient();
+const fields = {
+    title: requiredText("Le titre de l'alerte est requis"),
+    keywords: textList('Au moins un mot-clé est requis'),
+    location: optionalText,
+    company: optionalText,
+    salary: optionalText,
+    contract: optionalText,
+    frequency: oneOf('Fréquence', ['daily', 'weekly']),
+    active: boolean
+};
 
 // Récupérer toutes les alertes
 const getJobAlerts = async (req, res) => {
@@ -33,55 +43,8 @@ const getJobAlerts = async (req, res) => {
 // Créer une nouvelle alerte
 const createJobAlert = async (req, res) => {
     try {
-        const { 
-            title, keywords, location, company, 
-            salary, contract, frequency 
-        } = req.body;
-
-        // 🔍 DEBUG - Logs détaillés
-        console.log('📋 === CRÉATION ALERTE DEBUG ===');
-        console.log('📋 Body complet reçu:', JSON.stringify(req.body, null, 2));
-        console.log('📋 Keywords reçus:', {
-            value: keywords,
-            type: typeof keywords,
-            isArray: Array.isArray(keywords),
-            length: keywords?.length
-        });
-
-        // Validation
-        if (!title || title.trim() === '') {
-            return res.status(400).json({
-                error: "Le titre de l'alerte est requis"
-            });
-        }
-
-        // ⚠️ Validation des mots-clés
-        if (!keywords || !Array.isArray(keywords) || keywords.length === 0) {
-            return res.status(400).json({
-                error: "Au moins un mot-clé est requis"
-            });
-        }
-
         const jobAlert = await prisma.jobAlert.create({
-            data: {
-                title: title.trim(),
-                keywords: keywords.filter(k => k && k.trim()), // ✅ Filtrer les mots-clés vides
-                location: location?.trim() || null,
-                company: company?.trim() || null,
-                salary: salary?.trim() || null,
-                contract: contract?.trim() || null,
-                frequency: frequency || 'daily',
-                userId: req.userId
-            }
-        });
-
-        // 🔍 DEBUG - Vérifier ce qui est sauvé
-        console.log('✅ Alerte créée en base:', {
-            id: jobAlert.id,
-            title: jobAlert.title,
-            keywords: jobAlert.keywords,
-            keywordsCount: jobAlert.keywords.length,
-            location: jobAlert.location
+            data: { ...readInput(fields, req.body, ['title', 'keywords']), userId: req.userId }
         });
 
         res.status(201).json({
@@ -89,6 +52,7 @@ const createJobAlert = async (req, res) => {
             jobAlert
         });
     } catch (error) {
+        if (error instanceof InputError) return res.status(400).json({ error: error.message });
         console.error("Erreur lors de la création de l'alerte :", error);
         res.status(500).json({ error: "Erreur lors de la création de l'alerte" });
     }
@@ -98,7 +62,6 @@ const createJobAlert = async (req, res) => {
 const updateJobAlert = async (req, res) => {
     try {
         const { id } = req.params;
-        const updateData = req.body;
 
         // Vérifier que l'alerte existe et appartient à l'utilisateur
         const existingAlert = await prisma.jobAlert.findFirst({
@@ -114,21 +77,9 @@ const updateJobAlert = async (req, res) => {
             });
         }
 
-        // Nettoyer les données
-        const cleanData = {};
-        Object.keys(updateData).forEach(key => {
-            if (updateData[key] !== undefined) {
-                if (typeof updateData[key] === 'string') {
-                    cleanData[key] = updateData[key].trim() || null;
-                } else {
-                    cleanData[key] = updateData[key];
-                }
-            }
-        });
-
         const updatedAlert = await prisma.jobAlert.update({
             where: { id },
-            data: cleanData
+            data: readInput(fields, req.body)
         });
 
         res.json({
@@ -136,6 +87,7 @@ const updateJobAlert = async (req, res) => {
             jobAlert: updatedAlert
         });
     } catch (error) {
+        if (error instanceof InputError) return res.status(400).json({ error: error.message });
         console.error("Erreur lors de la mise à jour de l'alerte :", error);
         res.status(500).json({ error: "Erreur lors de la mise à jour de l'alerte" });
     }
@@ -205,7 +157,7 @@ const getJobAlertStats = async (req, res) => {
     }
 };
 
-module.exports = {
+export {
     getJobAlerts,
     createJobAlert,
     updateJobAlert,

@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import request from 'supertest';
-import app from '../src/server.js';
+import app from '../src/app.ts';
 
 const account = { name: 'Camille Test', email: 'camille@example.test', password: 'motdepasse-test' };
 

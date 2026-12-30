@@ -1,14 +1,14 @@
-const express = require('express');
-const {
+import express from 'express';
+import {
     getTasks,
         getTaskById,
         createTask,
         updateTask,
         deleteTask,
         getTaskStats
-} = require('../controllers/taskController');
+} from '../controllers/taskController.js';
 
-const authMiddleware = require('../middleware/auth');
+import authMiddleware from '../middleware/auth.js';
 
 const router = express.Router();
 
@@ -23,4 +23,4 @@ router.post('/', createTask);
 router.put('/:id', updateTask);
 router.delete('/:id', deleteTask);
 
-module.exports = router;
+export default router;

@@ -1,6 +1,4 @@
-const { PrismaClient} = require("@prisma/client");
-
-const prisma = new PrismaClient();
+import { prisma } from '../prisma.ts';
 
 // Récupérer toutes les tâches de l'utilisateur connecté
 
@@ -275,7 +273,7 @@ const getTaskStats = async (req, res) => {
     }
 };
 
-module.exports = {
+export {
     getTasks,
     getTaskById,
     createTask,
