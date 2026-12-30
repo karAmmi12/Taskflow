@@ -16,7 +16,7 @@ const shape = ({ kind, done, due }: Pick<Mark, 'kind' | 'done' | 'due'>) => [
   done ? 'bg-ink' : `border-2 bg-paper ${due ? 'border-due' : 'border-ink'}`,
 ].join(' ');
 
-const Line = ({ thread: { sent, start, lastSign, silence, marks }, now }: { thread: Thread; now: Day }) => {
+export const Line = ({ thread: { sent, start, lastSign, silence, marks }, now }: { thread: Thread; now: Day }) => {
   const first = now - PAST;
   const visible = marks.filter(({ day }) => day >= first && day <= now + FUTURE);
   const next = Math.max(now, ...visible.filter(({ done }) => !done).map(({ day }) => day));
@@ -68,27 +68,31 @@ const LEGEND = [
 
 const columns = 'sm:grid sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_11rem] sm:items-center sm:gap-x-8';
 
+export const Axis = ({ now }: { now: Day }) => (
+  <div className="relative h-5">
+    {[-42, -28, -14, 0, 14].map((gap) => (
+      <time
+        key={gap}
+        dateTime={toIsoDate(now + gap)}
+        className={`absolute whitespace-nowrap ${gap === -42 ? '' : gap === 14 ? 'max-sm:hidden -translate-x-full' : '-translate-x-1/2'} ${gap === 0 ? 'font-semibold text-ink' : ''}`}
+        style={{ left: at(now + gap, now) }}
+      >
+        {gap === 0 ? "aujourd'hui" : shortDate(now + gap)}
+      </time>
+    ))}
+  </div>
+);
+
 const Threads = ({ threads, now }: { threads: Thread[]; now: Day }) => (
   <>
-    <div data-axis aria-hidden className={`${columns} bg-paper py-2 sm:sticky sm:top-0 sm:z-[1] text-sm text-soft`}>
-      <div className="relative h-5 sm:col-start-2">
-        {[-42, -28, -14, 0, 14].map((gap) => (
-          <time
-            key={gap}
-            dateTime={toIsoDate(now + gap)}
-            className={`absolute whitespace-nowrap ${gap === -42 ? '' : gap === 14 ? 'max-sm:hidden -translate-x-full' : '-translate-x-1/2'} ${gap === 0 ? 'font-semibold text-ink' : ''}`}
-            style={{ left: at(now + gap, now) }}
-          >
-            {gap === 0 ? "aujourd'hui" : shortDate(now + gap)}
-          </time>
-        ))}
-      </div>
+    <div data-axis aria-hidden className={`${columns} bg-paper py-2 text-sm text-soft sm:sticky sm:top-0 sm:z-[1]`}>
+      <div className="sm:col-start-2"><Axis now={now} /></div>
     </div>
     <ul>
       {threads.map((thread) => (
         <li key={thread.id} className={`${columns} border-t border-line py-3 sm:py-2`}>
           <div className="flex items-baseline justify-between gap-4 sm:block">
-            <Link to="/applications" className="min-w-0 decoration-line underline-offset-4 hover:underline">
+            <Link to={`/candidatures/${thread.id}`} className="min-w-0 decoration-line underline-offset-4 hover:underline">
               <span className="block truncate font-semibold">{thread.company}</span>
               <span className="block truncate text-sm text-soft">{thread.title}</span>
             </Link>

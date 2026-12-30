@@ -64,7 +64,7 @@ const getJobOffers = async (req, res) => {
 const updateJobOfferStatus = async (req, res) => {
     try {
         const { id } = req.params;
-        const { isRead, isSaved, isApplied } = req.body;
+        const { isRead, isSaved, isApplied, isDismissed } = req.body;
 
         const offer = await prisma.jobOffer.findFirst({
             where: { id, userId: req.userId }
@@ -80,7 +80,10 @@ const updateJobOfferStatus = async (req, res) => {
 
         const updatedOffer = await prisma.jobOffer.update({
             where: { id },
-            data: { isRead: typeof isRead === 'boolean' ? isRead : undefined },
+            data: {
+                isRead: typeof isRead === 'boolean' ? isRead : undefined,
+                dismissedAt: typeof isDismissed === 'boolean' ? (isDismissed ? new Date() : null) : undefined
+            },
             include: choiceInclude
         });
 

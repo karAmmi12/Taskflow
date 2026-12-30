@@ -14,5 +14,7 @@ export type Step = (typeof STEPS)[number]['code'];
 
 export const stepLabel = (code: Step) => STEPS.find((step) => step.code === code)?.label ?? code;
 
+export const ENDED: readonly Step[] = ['accepted', 'rejected', 'closed'];
+
 // Avant l'envoi, une date de candidature n'a pas de sens.
 export const isBeforeSending = (code: Step) => code === 'spotted' || code === 'preparing';

@@ -4,8 +4,7 @@ import { dayOf, plural, relativeDay, type Day } from '../domain/days';
 import { failuresOf } from '../domain/offerReport';
 import Button from '../ui/Button';
 import Section from '../ui/Section';
-
-const link = 'font-semibold underline underline-offset-4 decoration-line hover:decoration-ink';
+import { linkClass as link } from '../ui/link';
 
 const OffersToSort = ({ now }: { now: Day }) => {
   const offers = useOffersToSort(3);
@@ -14,7 +13,7 @@ const OffersToSort = ({ now }: { now: Day }) => {
   const failures = [...new Set(active.flatMap(({ lastReport }) => failuresOf(lastReport)).map(({ source, error }) => `${source} : ${error}`))];
 
   return (
-    <Section title="Offres à trier" aside={<Link to="/job-alerts" className={link}>Gérer les alertes</Link>}>
+    <Section title="Offres à trier" aside={<Link to="/candidatures/alertes" className={link}>Gérer les alertes</Link>}>
       {offers.isPending && <p className="text-soft">Chargement…</p>}
       {offers.isError && (
         <p role="alert">Les offres n'ont pas pu être chargées. {offers.error.message} <Button quiet onClick={() => offers.refetch()}>Réessayer</Button></p>
@@ -35,7 +34,7 @@ const OffersToSort = ({ now }: { now: Day }) => {
               </li>
             ))}
           </ul>
-          <p className="mt-4"><Link to="/job-offers" className={link}>Trier {offers.data.total === 1 ? "l'offre" : `les ${plural(offers.data.total, 'offre')}`}</Link></p>
+          <p className="mt-4"><Link to="/candidatures/offres" className={link}>Trier {offers.data.total === 1 ? "l'offre" : `les ${plural(offers.data.total, 'offre')}`}</Link></p>
         </>
       )}
       {failures.map((failure) => <p key={failure} className="mt-4">Dernière recherche incomplète. {failure}.</p>)}

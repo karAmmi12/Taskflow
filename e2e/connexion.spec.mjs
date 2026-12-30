@@ -21,9 +21,10 @@ test('créer un compte, puis se reconnecter', async ({ page }) => {
     expect(await page.evaluate(() => document.cookie + JSON.stringify(localStorage))).toBe('{}');
     await page.reload();
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    await page.getByRole('button', { name: 'Se déconnecter' }).click();
+    await page.goto('/reglages');
+    await page.getByRole('main').getByRole('button', { name: 'Se déconnecter' }).click();
     await expect(page).toHaveURL(/\/login$/);
-    await page.goto('/home');
+    await page.goto('/candidatures');
     await expect(page).toHaveURL(/\/login$/);
 
     await page.locator('[name=email]').fill(email);
@@ -32,10 +33,5 @@ test('créer un compte, puis se reconnecter', async ({ page }) => {
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expect(page).toHaveURL(/:\d+\/$/);
 
-    for (const path of ['/dashboard', '/applications', '/job-alerts', '/job-offers', '/documents']) {
-        await page.goto(path);
-        await expect(page).toHaveURL(new RegExp(`${path}$`));
-        await expect(page.locator('h1').first()).toBeVisible();
-    }
     expect(errors).toEqual([]);
 });

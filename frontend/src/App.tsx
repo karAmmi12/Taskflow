@@ -2,27 +2,31 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { useEffect, type ReactNode } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { queryClient } from './api/queries';
-import Applications from './pages/Applications';
-import Dashboard from './pages/Dashboard';
-import Documents from './pages/Documents';
-import JobAlerts from './pages/JobAlerts';
-import JobOffers from './pages/JobOffers';
-import Login from './pages/Login';
-import NotFound from './pages/NotFound';
-import Register from './pages/Register';
+import AlertsPage from './alerts/AlertsPage';
+import { EditApplication, NewApplication } from './applications/ApplicationForm';
+import ApplicationList from './applications/ApplicationList';
+import ApplicationPage from './applications/ApplicationPage';
+import ApplicationsLayout from './applications/ApplicationsLayout';
+import DocumentsPage from './dossier/DocumentsPage';
+import DossierLayout from './dossier/DossierLayout';
+import ProfilePage from './dossier/ProfilePage';
+import OffersPage from './offers/OffersPage';
+import Login from './session/Login';
+import Register from './session/Register';
 import RequireSession from './session/RequireSession';
 import useSession from './session/session';
+import SettingsPage from './settings/SettingsPage';
+import TasksPage from './tasks/TasksPage';
 import Today from './today/Today';
 import Button from './ui/Button';
+import NotFound from './ui/NotFound';
+import Shell from './ui/Shell';
 
-const PRIVATE: [string, ReactNode][] = [
-  ['/', <Today />],
-  ['/dashboard', <Dashboard />],
-  ['/applications', <Applications />],
-  ['/job-alerts', <JobAlerts />],
-  ['/job-offers', <JobOffers />],
-  ['/documents', <Documents />],
-];
+// Anciennes adresses, peut-être en favori.
+const MOVED = {
+  '/home': '/', '/dashboard': '/taches', '/applications': '/candidatures', '/job-offers': '/candidatures/offres',
+  '/job-alerts': '/candidatures/alertes', '/documents': '/dossier/documents',
+};
 
 const App = () => {
   const { status, isAuthenticated, restore } = useSession();
@@ -31,7 +35,7 @@ const App = () => {
   if (status === 'loading') return null;
   if (status === 'unreachable') {
     return (
-      <main role="alert" className="shell grid min-h-dvh place-content-center gap-4 bg-paper p-6 text-ink">
+      <main role="alert" className="grid min-h-dvh place-content-center gap-4 p-6">
         <p className="text-xl">Le serveur ne répond pas. Vérifiez votre connexion.</p>
         <Button onClick={restore}>Réessayer</Button>
       </main>
@@ -43,8 +47,24 @@ const App = () => {
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
         <Routes>
-          {PRIVATE.map(([path, page]) => <Route key={path} path={path} element={<RequireSession>{page}</RequireSession>} />)}
-          <Route path="/home" element={<Navigate to="/" replace />} />
+          <Route element={<RequireSession><Shell /></RequireSession>}>
+            <Route path="/" element={<Today />} />
+            <Route path="/candidatures" element={<ApplicationsLayout />}>
+              <Route index element={<ApplicationList />} />
+              <Route path="offres" element={<OffersPage />} />
+              <Route path="alertes" element={<AlertsPage />} />
+            </Route>
+            <Route path="/candidatures/nouvelle" element={<NewApplication />} />
+            <Route path="/candidatures/:id" element={<ApplicationPage />} />
+            <Route path="/candidatures/:id/modifier" element={<EditApplication />} />
+            <Route path="/taches" element={<TasksPage />} />
+            <Route path="/dossier" element={<DossierLayout />}>
+              <Route index element={<ProfilePage />} />
+              <Route path="documents" element={<DocumentsPage />} />
+            </Route>
+            <Route path="/reglages" element={<SettingsPage />} />
+          </Route>
+          {Object.entries(MOVED).map(([from, to]) => <Route key={from} path={from} element={<Navigate to={to} replace />} />)}
           <Route path="/login" element={guest(<Login />)} />
           <Route path="/register" element={guest(<Register />)} />
           <Route path="*" element={<NotFound />} />

@@ -16,14 +16,18 @@ const apply = () => {
 };
 system.addEventListener('change', apply);
 
+export type Choice = 'light' | 'dark' | 'system';
+
 export const useTheme = () => {
-  const dark = useSyncExternalStore((listener) => {
+  // Le choix compte aussi : « sombre » et « comme l'appareil » peuvent donner le même affichage.
+  const [choice, dark] = useSyncExternalStore((listener) => {
     listeners.add(listener);
     return () => listeners.delete(listener);
-  }, isDark);
-  const toggle = () => {
-    localStorage.setItem(KEY, dark ? 'light' : 'dark');
+  }, () => `${localStorage.getItem(KEY) ?? 'system'} ${isDark()}`).split(' ') as [Choice, string];
+  const choose = (next: Choice) => {
+    if (next === 'system') localStorage.removeItem(KEY);
+    else localStorage.setItem(KEY, next);
     apply();
   };
-  return { dark, toggle };
+  return { dark: dark === 'true', choice, choose, toggle: () => choose(dark === 'true' ? 'light' : 'dark') };
 };

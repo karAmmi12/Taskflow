@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { createRequire } from 'node:module';
+import { fillExample } from '../scripts/example-data.mjs';
 
 const require = createRequire(new URL('../backend/package.json', import.meta.url));
 const pg = require('pg');
@@ -34,4 +35,14 @@ export const addOffer = async (userId, title) => {
     await query(`INSERT INTO "JobAlert" (id, title, "userId", "updatedAt") VALUES ($1, 'React', $2, now())`, [id, userId]);
     await query(`INSERT INTO "JobOffer" (id, "externalId", title, company, url, source, "publishedAt", "updatedAt", "alertId", "userId")
         VALUES ($1, $1, $2, 'Doctolib', $3, 'Adzuna', now(), now(), $1, $4)`, [id, title, `https://exemple.test/${id}`, userId]);
+};
+
+// Un compte rempli de la recherche fictive de scripts/example-data.mjs.
+export const example = async (page) => {
+    await signIn(page);
+    await fillExample(async (method, path, data) => {
+        const response = await page.request.fetch(`/api/${path}`, { method, data });
+        if (!response.ok()) throw new Error(`${path} : ${response.status()}`);
+        return response.json();
+    });
 };

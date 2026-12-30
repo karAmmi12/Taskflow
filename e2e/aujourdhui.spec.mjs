@@ -1,15 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { fillExample } from '../scripts/example-data.mjs';
-import { signIn } from './session.mjs';
-
-const example = async (page) => {
-    await signIn(page);
-    await fillExample(async (method, path, data) => {
-        const response = await page.request.fetch(`/api/${path}`, { method, data });
-        expect(response.ok(), path).toBe(true);
-        return response.json();
-    });
-};
+import { example, signIn } from './session.mjs';
 
 test('l’écran dit quoi faire, et une action faite peut être annulée', async ({ page }) => {
     await example(page);
@@ -49,7 +39,7 @@ for (const scheme of ['light', 'dark']) {
                 const [r, g, b] = channels(color).map((c) => (c / 255 <= 0.04045 ? c / 255 / 12.92 : ((c / 255 + 0.055) / 1.055) ** 2.4));
                 return 0.2126 * r + 0.7152 * g + 0.0722 * b;
             };
-            const shell = document.querySelector('.shell');
+            const shell = document.body;
             const background = light(getComputedStyle(shell).backgroundColor);
             const probe = document.createElement('span');
             probe.style.fontSize = '100px';

@@ -1,4 +1,5 @@
 import type { Application, ApplicationEvent } from '../api/types';
+import { ENDED } from './steps';
 import { dayOf, plural, relativeDay, shortDate, type Day } from './days';
 
 // Une candidature en cours, vue comme un fil : quand l'entreprise a-t-elle donné signe pour la dernière fois ?
@@ -15,11 +16,11 @@ export type Thread = {
   lastSign: Day | null; // Dernier signe de l'entreprise, ou l'envoi à défaut
   silence: number | null; // Jours depuis lastSign
   marks: Mark[];
+  interview: Day | null; // Prochain entretien prévu
   waiting: boolean; // Rien à attendre d'autre qu'un signe de l'entreprise
   status: string;
 };
 
-const ENDED = ['accepted', 'rejected', 'closed'];
 export const isOngoing = ({ step }: Application) => !ENDED.includes(step);
 
 // Une relance vient de l'utilisateur : elle ne rompt pas le silence.
@@ -67,18 +68,41 @@ export const threadOf = (application: Application, now: Day): Thread => {
   });
   if (start !== null) marks.unshift({ id: 'sent', kind: 'sent', day: start, done: true, due: false, label: 'Envoi' });
 
+  const interview = nextInterview(marks, now)?.day ?? null;
   return {
-    waiting: sent && silence !== 0 && !nextInterview(marks, now),
+    interview,
+    waiting: sent && silence !== 0 && interview === null,
     id, title, company, sent, start, lastSign, silence, marks,
     status: statusOf(now, { sent, unsure: !latest && sentCertainty === 'to_confirm', marks, silence, interviewed: signs.length > 0 }),
   };
 };
 
+// Les événements dans l'ordre des faits, ceux encore prévus à la fin.
+// Sans date, un événement garde sa place après celui enregistré juste avant lui.
+export const timeline = (events: ApplicationEvent[]) => {
+  let previous = -Infinity;
+  return events
+    .map((event) => {
+      if (event.date) previous = dayOf(event.date);
+      return { event, day: previous };
+    })
+    .sort((a, b) => Number(b.event.done) - Number(a.event.done) || (a.day === b.day ? 0 : a.day - b.day) || a.event.seq - b.event.seq)
+    .map(({ event }) => event);
+};
+
 export const describeMarks = ({ marks }: Thread) => marks.map(({ label, day }) => `${label} : ${shortDate(day)}`).join(', ');
+
+const compare = (a: number | null, b: number | null) => (a === b ? 0 : (a ?? Infinity) - (b ?? Infinity));
+
+// Dans une même étape : le prochain entretien d'abord, puis du plus vivant au plus silencieux.
+export const byLiveliness = (now: Day) => (a: Application, b: Application) => {
+  const [first, second] = [threadOf(a, now), threadOf(b, now)];
+  return compare(first.interview, second.interview) || compare(first.silence, second.silence) || a.company.localeCompare(b.company, 'fr');
+};
 
 // Les fils à montrer, du plus vivant au plus silencieux.
 export const threadsOf = (applications: Application[], now: Day) =>
   applications
     .filter((application) => isOngoing(application) && (application.sentCertainty !== null || application.events.some(({ done }) => !done)))
     .map((application) => threadOf(application, now))
-    .sort((a, b) => (a.silence ?? Infinity) - (b.silence ?? Infinity) || a.company.localeCompare(b.company, 'fr'));
+    .sort((a, b) => compare(a.silence, b.silence) || a.company.localeCompare(b.company, 'fr'));
