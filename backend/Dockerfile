@@ -1,4 +1,4 @@
-FROM node:18-alpine
+FROM node:24-alpine
 
 # Installer UNIQUEMENT LaTeX de base avec polices essentielles
 RUN apk add --no-cache \

@@ -21,7 +21,4 @@ if [[ $REPLY =~ ^[Yy]$ ]]; then
     echo "🗑️  Volumes supprimés"
 fi
 
-# Nettoyer le système Docker
-docker system prune -f
-
 echo "✅ Nettoyage terminé !"

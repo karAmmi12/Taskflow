@@ -45,9 +45,6 @@ dist
 dist-ssr
 build
 
-# Docker
-.dockerignore
-
 # Editor
 .vscode/
 .idea/

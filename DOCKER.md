@@ -101,7 +101,33 @@ make validate-env
 
 ## Structure des volumes
 
-### Développement
+### Développement local et tests
+
+Il faut Docker et Node 24 (`nvm use`). La base tourne dans Docker sur le port 55432, séparée de tout autre PostgreSQL de la machine.
+
+```bash
+npm run setup      # une fois : dépendances et navigateur de test
+npm run dev        # interface sur http://127.0.0.1:5173, API sur le port 5050
+npm test           # API, migrations, sauvegarde et restauration
+npm run test:e2e   # parcours dans un vrai navigateur
+```
+
+## Migrations
+
+Le démarrage applique les migrations avec `npm run db:migrate`. `prisma db push` n'est plus utilisé.
+
+Une base créée avant décembre 2026 n'a pas d'historique complet : le démarrage s'arrête alors sans rien modifier. Il faut la sauvegarder, puis lancer une seule fois `npm run db:baseline` dans le dossier `backend`. Cette commande compare le schéma réel au schéma attendu et ne modifie aucune donnée.
+
+## Sauvegarde et restauration
+
+```bash
+scripts/backup.sh                                          # vers ~/taskflow-backups
+scripts/restore.sh <sauvegarde> <nouvelle_base> <nouveau_dossier>
+```
+
+La restauration crée toujours une nouvelle base et un nouveau dossier ; elle n'écrase rien. Les sauvegardes contiennent des données personnelles : ne pas les mettre dans Git.
+
+## Développement avec Docker
 - Code source monté en volumes pour hot-reload
 - Base de données persistante : `taskflow_postgres_dev_data`
 

@@ -13,9 +13,6 @@ fi
 # Arrêter les services s'ils tournent déjà
 docker-compose down
 
-# Supprimer les volumes anonymes
-docker volume prune -f
-
 # Construire et démarrer les services
 echo "🚀 Construction et démarrage des services..."
 docker-compose up --build -d
