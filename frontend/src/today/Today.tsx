@@ -47,7 +47,7 @@ const Today = () => {
 
   return (
     <Shell>
-      <h1 className="text-[clamp(2.5rem,8vw,5rem)] font-extrabold leading-[0.95] tracking-[-0.035em]">
+      <h1 className="text-[1.6875rem] font-extrabold leading-none sm:text-[clamp(2.5rem,8vw,5rem)] sm:leading-[0.95] tracking-[-0.035em]">
         <time dateTime={toIsoDate(now)}>{heading(longDate(now))}</time>
       </h1>
       <div className="mt-5 max-w-[42ch] text-xl leading-snug sm:text-2xl">

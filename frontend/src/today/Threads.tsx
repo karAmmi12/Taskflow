@@ -9,18 +9,17 @@ const FADE = 21; // Jours de silence avant que l'encre ait presque disparu
 const at = (day: Day, now: Day) => `${((day - now + PAST) / (PAST + FUTURE)) * 100}%`;
 const width = (from: Day, to: Day) => `${((to - from) / (PAST + FUTURE)) * 100}%`;
 
-const SHAPES: Record<Mark['kind'], string> = {
-  sent: 'size-3 rounded-full bg-ink',
-  sign: 'size-3 rotate-45 bg-ink',
-  follow_up: 'h-4 w-[3px] bg-ink',
-  planned: 'size-3 rotate-45 border-2 border-ink bg-paper',
-};
-const shape = ({ kind, due }: Pick<Mark, 'kind' | 'due'>) => `block ${SHAPES[kind]} ${due ? '!border-due !bg-due' : ''}`;
+// Plein : fait. Creux : pas encore fait.
+const shape = ({ kind, done, due }: Pick<Mark, 'kind' | 'done' | 'due'>) => [
+  'block',
+  { sent: 'size-3 rounded-full', sign: 'size-3 rotate-45', follow_up: done ? 'h-4 w-[3px]' : 'h-[18px] w-[9px]' }[kind],
+  done ? 'bg-ink' : `border-2 bg-paper ${due ? 'border-due' : 'border-ink'}`,
+].join(' ');
 
 const Line = ({ thread: { sent, start, lastSign, silence, marks }, now }: { thread: Thread; now: Day }) => {
   const first = now - PAST;
   const visible = marks.filter(({ day }) => day >= first && day <= now + FUTURE);
-  const next = Math.max(now, ...visible.filter(({ kind }) => kind === 'planned').map(({ day }) => day));
+  const next = Math.max(now, ...visible.filter(({ done }) => !done).map(({ day }) => day));
   return (
     <div aria-hidden className="relative h-8">
       <div className="absolute inset-0 overflow-x-clip">
@@ -60,15 +59,18 @@ const Line = ({ thread: { sent, start, lastSign, silence, marks }, now }: { thre
 };
 
 const LEGEND = [
-  { kind: 'sent', label: 'envoi' }, { kind: 'follow_up', label: 'relance' },
-  { kind: 'sign', label: "réponse ou entretien" }, { kind: 'planned', label: 'prévu' },
+  { kind: 'sent', done: true, label: 'envoi' },
+  { kind: 'follow_up', done: true, label: 'relance' },
+  { kind: 'follow_up', done: false, label: 'relance à faire' },
+  { kind: 'sign', done: true, label: 'réponse ou entretien' },
+  { kind: 'sign', done: false, label: 'entretien prévu' },
 ] as const;
 
 const columns = 'sm:grid sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)_11rem] sm:items-center sm:gap-x-8';
 
 const Threads = ({ threads, now }: { threads: Thread[]; now: Day }) => (
   <>
-    <div aria-hidden className={`${columns} sticky top-0 z-[1] bg-paper py-2 text-sm text-soft`}>
+    <div data-axis aria-hidden className={`${columns} bg-paper py-2 sm:sticky sm:top-0 sm:z-[1] text-sm text-soft`}>
       <div className="relative h-5 sm:col-start-2">
         {[-42, -28, -14, 0, 14].map((gap) => (
           <time
@@ -99,8 +101,8 @@ const Threads = ({ threads, now }: { threads: Thread[]; now: Day }) => (
       ))}
     </ul>
     <ul aria-hidden className="flex flex-wrap gap-x-6 gap-y-1 border-t border-line pt-3 text-sm text-soft">
-      {LEGEND.map(({ kind, label }) => (
-        <li key={kind} className="flex items-center gap-2"><span className={shape({ kind, due: false })} />{label}</li>
+      {LEGEND.map(({ kind, done, label }) => (
+        <li key={label} className="flex items-center gap-2"><span className={shape({ kind, done, due: false })} />{label}</li>
       ))}
     </ul>
   </>

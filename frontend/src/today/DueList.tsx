@@ -30,7 +30,7 @@ const DueList = ({ items, now }: { items: Due[]; now: Day }) => {
           {items.map((item) => (
             <li key={item.id} className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-line py-4 sm:flex-nowrap">
               <div className="min-w-0 flex-1 basis-full sm:basis-0">
-                <p className="text-xl font-semibold tracking-tight">{item.title}</p>
+                <p className="text-lg font-semibold sm:text-xl tracking-tight">{item.title}</p>
                 {item.detail && <p className="truncate text-soft">{item.detail}</p>}
               </div>
               <time dateTime={toIsoDate(item.day)} className="flex-1 font-semibold text-due sm:flex-none">

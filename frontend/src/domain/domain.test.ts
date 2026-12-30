@@ -35,6 +35,13 @@ test('une réponse ou un entretien passé remet le silence à zéro', () => {
   expect(threadOf(application('2026-12-01', [event('interview', '2026-12-30')]), now).status).toBe("Réponse aujourd'hui");
 });
 
+test('une relance pas encore faite reste une relance, jamais un signe de l’entreprise', () => {
+  const planned = (date: string) => threadOf(application('2026-12-10', [event('follow_up', date, { done: false })]), now);
+  expect(planned('2026-12-28')).toMatchObject({ silence: 20, waiting: true });
+  expect(planned('2026-12-28').marks.at(-1)).toMatchObject({ kind: 'follow_up', done: false, due: true, label: 'Relance à faire' });
+  expect(planned('2027-01-03').marks.at(-1)).toMatchObject({ kind: 'follow_up', done: false, due: false });
+});
+
 test('une date inconnue ou à confirmer est dite, jamais devinée', () => {
   expect(threadOf(application(null), now)).toMatchObject({ silence: null, start: null, status: "Date d'envoi inconnue" });
   expect(threadOf(application('2026-12-28', [], { sentCertainty: 'to_confirm' }), now).status).toBe('2 jours de silence, date à confirmer');
@@ -46,7 +53,7 @@ test('une date inconnue ou à confirmer est dite, jamais devinée', () => {
 test('un entretien à venir passe avant le silence', () => {
   const thread = threadOf(application('2026-12-01', [event('interview', '2027-01-06', { done: false })]), now);
   expect(thread.status).toBe('Entretien dans 7 jours');
-  expect(thread.marks.at(-1)).toMatchObject({ kind: 'planned', due: false });
+  expect(thread.marks.at(-1)).toMatchObject({ kind: 'sign', done: false, due: false });
   expect(thread.waiting).toBe(false);
 });
 

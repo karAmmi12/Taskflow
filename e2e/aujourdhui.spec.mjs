@@ -73,6 +73,29 @@ for (const scheme of ['light', 'dark']) {
     });
 }
 
+test('au défilement sur mobile, l’axe des dates ne recouvre aucune ligne', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'Sur ordinateur, l’axe reste en haut comme un en-tête de tableau');
+    await example(page);
+    await page.goto('/');
+    await expect(page.getByRole('link', { name: /Trier/ })).toBeVisible();
+    const covered = await page.evaluate(async () => {
+        const axis = document.querySelector('[data-axis]');
+        const rows = [...axis.parentElement.querySelectorAll('li, p')];
+        const found = new Set();
+        for (let y = 0; y <= document.documentElement.scrollHeight; y += 20) {
+            scrollTo(0, y);
+            await new Promise(requestAnimationFrame);
+            const { top, bottom } = axis.getBoundingClientRect();
+            for (const row of rows) {
+                const box = row.getBoundingClientRect();
+                if (box.top < bottom - 1 && box.bottom > top + 1) found.add(row.textContent.slice(0, 40));
+            }
+        }
+        return [...found];
+    });
+    expect(covered).toEqual([]);
+});
+
 test('le bouton de thème l’emporte sur l’appareil et reste après un rechargement', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'light' });
     await signIn(page);
