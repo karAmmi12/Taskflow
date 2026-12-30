@@ -45,9 +45,6 @@ dist
 dist-ssr
 build
 
-# Docker
-.dockerignore
-
 # Editor
 .vscode/
 .idea/
@@ -71,3 +68,10 @@ backend/storage/documents/*.out
 
 # 🗂️ Dossier de stockage complet (optionnel)
 # backend/storage/documents/
+# Tests de bout en bout
+test-results/
+playwright-report/
+
+# Sauvegardes
+taskflow-backups/
+*.dump

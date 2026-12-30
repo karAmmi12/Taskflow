@@ -10,7 +10,8 @@ export default defineConfig({
     // 🔧 Configuration proxy pour Docker
     proxy: {
       '/api': {
-        target: 'http://taskflow-backend-dev:5000', // Nom du service Docker
+        // Nom du service Docker par défaut, adresse locale avec scripts/dev-local.mjs
+        target: process.env.API_PROXY_TARGET || 'http://taskflow-backend-dev:5000',
         changeOrigin: true,
         secure: false,
         configure: (proxy, _options) => {
