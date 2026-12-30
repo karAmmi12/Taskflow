@@ -4,6 +4,7 @@ import ApplicationsFilterBar from '../components/Applications/ApplicationsFilter
 import ApplicationCard from '../components/Applications/ApplicationCard';
 import ApplicationModal from '../components/Applications/ApplicationModal';
 import ApplicationStats from '../components/Applications/ApplicationStats';
+import { STEPS } from '../domain/steps';
 import useApplicationStore from '../store/applicationStore';
 
 const Applications = () => {
@@ -84,14 +85,6 @@ const Applications = () => {
     resetFilters();
   };
 
-  // Grouper les candidatures par statut
-  const applicationsByStatus = {
-    applied: applications.filter((app) => app.status === 'applied'),
-    interview: applications.filter((app) => app.status === 'interview'),
-    rejected: applications.filter((app) => app.status === 'rejected'),
-    accepted: applications.filter((app) => app.status === 'accepted'),
-  };
-
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-900 dark:text-white">
       <Navbar />
@@ -133,97 +126,31 @@ const Applications = () => {
           </div>
         ) : (
           <div className="space-y-8">
-            {/* Applied Applications */}
-            <div>
-              <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-900 dark:text-white mb-4 flex items-center">
-                <div className="w-3 h-3 rounded-full bg-blue-400 mr-2"></div>
-                Candidatures envoyées ({applicationsByStatus.applied.length})
-              </h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {applicationsByStatus.applied.map((application) => (
-                  <ApplicationCard
-                    key={application.id}
-                    application={application}
-                    onEdit={handleEditApplication}
-                    onDelete={handleDeleteApplication}
-                  />
-                ))}
-                {applicationsByStatus.applied.length === 0 && (
-                  <div className="col-span-full text-center py-8 text-slate-400 dark:text-slate-500">
-                    Aucune candidature envoyée
-                  </div>
-                )}
+            {applications.length === 0 && (
+              <div className="text-center py-8 text-slate-400 dark:text-slate-500">
+                Aucune candidature
               </div>
-            </div>
-
-            {/* Interview Applications */}
-            <div>
-              <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-900 dark:text-white mb-4 flex items-center">
-                <div className="w-3 h-3 rounded-full bg-yellow-400 mr-2"></div>
-                Entretiens ({applicationsByStatus.interview.length})
-              </h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {applicationsByStatus.interview.map((application) => (
-                  <ApplicationCard
-                    key={application.id}
-                    application={application}
-                    onEdit={handleEditApplication}
-                    onDelete={handleDeleteApplication}
-                  />
-                ))}
-                {applicationsByStatus.interview.length === 0 && (
-                  <div className="col-span-full text-center py-8 text-slate-400 dark:text-slate-500">
-                    Aucun entretien programmé
+            )}
+            {STEPS.map(({ code, plural }) => {
+              const inStep = applications.filter((application) => application.step === code);
+              return inStep.length > 0 && (
+                <section key={code}>
+                  <h2 className="text-lg font-semibold text-slate-900 dark:text-white mb-4">
+                    {plural} ({inStep.length})
+                  </h2>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {inStep.map((application) => (
+                      <ApplicationCard
+                        key={application.id}
+                        application={application}
+                        onEdit={handleEditApplication}
+                        onDelete={handleDeleteApplication}
+                      />
+                    ))}
                   </div>
-                )}
-              </div>
-            </div>
-
-            {/* Accepted Applications */}
-            <div>
-              <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-900 dark:text-white mb-4 flex items-center">
-                <div className="w-3 h-3 rounded-full bg-green-400 mr-2"></div>
-                Acceptées ({applicationsByStatus.accepted.length})
-              </h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {applicationsByStatus.accepted.map((application) => (
-                  <ApplicationCard
-                    key={application.id}
-                    application={application}
-                    onEdit={handleEditApplication}
-                    onDelete={handleDeleteApplication}
-                  />
-                ))}
-                {applicationsByStatus.accepted.length === 0 && (
-                  <div className="col-span-full text-center py-8 text-slate-400 dark:text-slate-500">
-                    Aucune candidature acceptée
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Rejected Applications */}
-            <div>
-              <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-900 dark:text-white mb-4 flex items-center">
-                <div className="w-3 h-3 rounded-full bg-red-400 mr-2"></div>
-                Refusées ({applicationsByStatus.rejected.length})
-              </h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {applicationsByStatus.rejected.map((application) => (
-                  <ApplicationCard
-                    key={application.id}
-                    application={application}
-                    onEdit={handleEditApplication}
-                    onDelete={handleDeleteApplication}
-                  />
-                ))}
-                {applicationsByStatus.rejected.length === 0 && (
-                  <div className="col-span-full text-center py-8 text-slate-400 dark:text-slate-500">
-                    Aucune candidature refusée
-                  </div>
-                )}
-              </div>
-            </div>
+                </section>
+              );
+            })}
           </div>
         )}
       </div>

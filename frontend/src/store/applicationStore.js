@@ -4,10 +4,10 @@ import { applicationsApi } from '../services/api';
 const useApplicationStore = create((set, get) => ({
     applications: [],
     stats: { 
-        applied: 0, 
-        interview: 0, 
-        rejected: 0, 
-        accepted: 0, 
+        sent: 0,
+        interview: 0,
+        rejected: 0,
+        accepted: 0,
         total: 0,
         stage: 0,
         emploi: 0 
@@ -15,7 +15,7 @@ const useApplicationStore = create((set, get) => ({
     loading: false,
     error: null,
     filters: {
-        status: null,
+        step: null,
         type: null,
         search: ''
     },
@@ -26,7 +26,7 @@ const useApplicationStore = create((set, get) => ({
         try {
             const { filters } = get();
             const params = {};
-            if (filters.status) params.status = filters.status;
+            if (filters.step) params.step = filters.step;
             if (filters.type) params.type = filters.type;
             if (filters.search) params.search = filters.search;
 
@@ -113,7 +113,7 @@ const useApplicationStore = create((set, get) => ({
 
     // Réinitialiser les filtres
     resetFilters: () => {
-        set({ filters: { status: null, type: null, search: '' } });
+        set({ filters: { step: null, type: null, search: '' } });
         get().fetchApplications();
     },
 

@@ -11,7 +11,7 @@ const ApplicationStats = ({ stats }) => {
     },
     {
       title: 'Candidatures envoyées',
-      value: stats.applied,
+      value: stats.sent,
       icon: Clock,
       color: 'bg-blue-500',
       textColor: 'text-blue-600 dark:text-blue-400'

@@ -1,16 +1,8 @@
-import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
+import { signIn } from './session.mjs';
 
 test('une tâche créée s’affiche aussitôt et se modifie sans perdre ses données', async ({ page, request }) => {
-    const response = await request.post('/api/auth/register', {
-        data: { name: 'Camille', email: `${randomUUID()}@example.test`, password: 'motdepasse-test' }
-    });
-    const { token, user } = await response.json();
-    await page.addInitScript(([t, u]) => {
-        localStorage.setItem('token', t);
-        localStorage.setItem('user', u);
-    }, [token, JSON.stringify(user)]);
-
+    await signIn(page, request);
     await page.goto('/dashboard');
     await page.getByRole('button', { name: /nouvelle tâche/i }).click();
     await page.locator('[name=title]').fill('Préparer Doctolib');

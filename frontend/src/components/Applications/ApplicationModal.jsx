@@ -1,14 +1,15 @@
 import { useState, useEffect } from 'react';
 import { X, Briefcase, GraduationCap } from 'lucide-react';
+import { STEPS, isBeforeSending } from '../../domain/steps';
 
 const ApplicationModal = ({ isOpen, onClose, onSubmit, application }) => {
   const [formData, setFormData] = useState({
     title: '',
     company: '',
     type: 'stage',
-    status: 'applied',
-    applicationDate: '',
-    interviewDate: '',
+    step: 'sent',
+    sentOn: '',
+    interviewOn: '',
     notes: '',
     contactName: '',
     contactEmail: '',
@@ -16,7 +17,7 @@ const ApplicationModal = ({ isOpen, onClose, onSubmit, application }) => {
     jobUrl: '',
     salary: '',
     location: '',
-    followUpDate: '',
+    followUpOn: '',
   });
 
   useEffect(() => {
@@ -25,11 +26,11 @@ const ApplicationModal = ({ isOpen, onClose, onSubmit, application }) => {
         title: application.title || '',
         company: application.company || '',
         type: application.type || 'stage',
-        status: application.status || 'applied',
-        applicationDate: application.applicationDate ? 
-          new Date(application.applicationDate).toISOString().split('T')[0] : '',
-        interviewDate: application.interviewDate ? 
-          new Date(application.interviewDate).toISOString().split('T')[0] : '',
+        step: application.step,
+        sentOn: application.sentOn ? 
+          new Date(application.sentOn).toISOString().split('T')[0] : '',
+        interviewOn: application.interviewOn ? 
+          new Date(application.interviewOn).toISOString().split('T')[0] : '',
         notes: application.notes || '',
         contactName: application.contactName || '',
         contactEmail: application.contactEmail || '',
@@ -37,17 +38,17 @@ const ApplicationModal = ({ isOpen, onClose, onSubmit, application }) => {
         jobUrl: application.jobUrl || '',
         salary: application.salary || '',
         location: application.location || '',
-        followUpDate: application.followUpDate ? 
-          new Date(application.followUpDate).toISOString().split('T')[0] : '',
+        followUpOn: application.followUpOn ? 
+          new Date(application.followUpOn).toISOString().split('T')[0] : '',
       });
     } else {
       setFormData({
         title: '',
         company: '',
         type: 'stage',
-        status: 'applied',
-        applicationDate: new Date().toISOString().split('T')[0],
-        interviewDate: '',
+        step: 'sent',
+        sentOn: new Date().toISOString().split('T')[0],
+        interviewOn: '',
         notes: '',
         contactName: '',
         contactEmail: '',
@@ -55,7 +56,7 @@ const ApplicationModal = ({ isOpen, onClose, onSubmit, application }) => {
         jobUrl: '',
         salary: '',
         location: '',
-        followUpDate: '',
+        followUpOn: '',
       });
     }
   }, [application, isOpen]);
@@ -150,36 +151,37 @@ const ApplicationModal = ({ isOpen, onClose, onSubmit, application }) => {
 
               <div>
                 <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
-                  Statut
+                  Étape
                 </label>
                 <select
-                  name="status"
-                  value={formData.status}
+                  name="step"
+                  value={formData.step}
                   onChange={handleChange}
                   className="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all text-slate-900 dark:text-slate-900 dark:text-white"
                 >
-                  <option value="applied">Candidature envoyée</option>
-                  <option value="interview">Entretien</option>
-                  <option value="rejected">Refusée</option>
-                  <option value="accepted">Acceptée</option>
+                  {STEPS.map(({ code, label }) => (
+                    <option key={code} value={code}>{label}</option>
+                  ))}
                 </select>
               </div>
             </div>
 
             {/* Dates */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
-                  Date de candidature
-                </label>
-                <input
-                  type="date"
-                  name="applicationDate"
-                  value={formData.applicationDate}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all text-slate-900 dark:text-slate-900 dark:text-white"
-                />
-              </div>
+              {!isBeforeSending(formData.step) && (
+                <div>
+                  <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                    Date de candidature
+                  </label>
+                  <input
+                    type="date"
+                    name="sentOn"
+                    value={formData.sentOn}
+                    onChange={handleChange}
+                    className="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all text-slate-900 dark:text-slate-900 dark:text-white"
+                  />
+                </div>
+              )}
 
               <div>
                 <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
@@ -187,8 +189,8 @@ const ApplicationModal = ({ isOpen, onClose, onSubmit, application }) => {
                 </label>
                 <input
                   type="date"
-                  name="interviewDate"
-                  value={formData.interviewDate}
+                  name="interviewOn"
+                  value={formData.interviewOn}
                   onChange={handleChange}
                   className="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all text-slate-900 dark:text-slate-900 dark:text-white"
                 />
@@ -288,8 +290,8 @@ const ApplicationModal = ({ isOpen, onClose, onSubmit, application }) => {
                 </label>
                 <input
                   type="date"
-                  name="followUpDate"
-                  value={formData.followUpDate}
+                  name="followUpOn"
+                  value={formData.followUpOn}
                   onChange={handleChange}
                   className="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent outline-none transition-all text-slate-900 dark:text-slate-900 dark:text-white"
                 />
