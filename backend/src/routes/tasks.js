@@ -8,12 +8,12 @@ import {
         getTaskStats
 } from '../controllers/taskController.js';
 
-import authMiddleware from '../middleware/auth.js';
+import { requireSession } from '../session.ts';
 
 const router = express.Router();
 
 // toutes les routes necessitent une authentification
-router.use(authMiddleware);
+router.use(requireSession);
 
 
 router.get('/', getTasks);

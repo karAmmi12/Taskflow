@@ -9,12 +9,12 @@ import {
     deleteDocument
 } from '../controllers/documentController.js';
 
-import authMiddleware from '../middleware/auth.js';
+import { requireSession } from '../session.ts';
 
 const router = express.Router();
 
 // Toutes les routes nécessitent une authentification
-router.use(authMiddleware);
+router.use(requireSession);
 
 // Routes principales
 router.get('/', getDocuments);

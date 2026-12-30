@@ -18,7 +18,7 @@ app.set('trust proxy', Number(process.env.TRUST_PROXY) || 0);
 
 // Par défaut, seule l'interface servie sur la même adresse peut lire l'API.
 const origins = (process.env.CORS_ORIGINS ?? '').split(',').map((origin) => origin.trim()).filter(Boolean);
-app.use(cors({ origin: origins.length > 0 ? origins : false }));
+app.use(cors({ origin: origins.length > 0 ? origins : false, credentials: origins.length > 0 }));
 app.use(express.json());
 
 app.get('/health', async (_req, res) => {

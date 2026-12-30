@@ -8,12 +8,12 @@ import {
     deleteJobOffer,
 } from '../controllers/jobOfferController.js';
 
-import authMiddleware from '../middleware/auth.js';
+import { requireSession } from '../session.ts';
 
 const router = express.Router();
 
 // Toutes les routes nécessitent une authentification
-router.use(authMiddleware);
+router.use(requireSession);
 
 // Chaque recherche compte dans les quotas des sites d'emploi.
 const collectLimit = rateLimit({

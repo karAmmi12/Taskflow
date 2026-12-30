@@ -5,13 +5,16 @@ import app from '../src/app.ts';
 export { app };
 export const api = () => request(app);
 
+// Le cookie de session, tel que le navigateur le renvoie.
+export const sessionOf = (headers: Record<string, unknown>) => (headers['set-cookie'] as string[])[0].split(';')[0];
+
 // Crée un compte et renvoie de quoi appeler l'API en son nom.
 export const newUser = async () => {
     const email = `${randomUUID()}@example.test`;
-    const { body, status } = await api().post('/api/auth/register')
+    const { body, status, headers } = await api().post('/api/auth/register')
         .send({ name: 'Test', email, password: 'motdepasse-test' });
     if (status !== 201) throw new Error(`Inscription refusée : ${status}`);
-    const auth = { Authorization: `Bearer ${body.token}` };
+    const auth = { Cookie: sessionOf(headers) };
     return {
         id: body.user.id as string,
         email,

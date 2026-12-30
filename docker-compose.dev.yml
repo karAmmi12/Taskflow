@@ -70,7 +70,7 @@ services:
     ports:
       - "${FRONTEND_PORT}:5173"
     environment:
-      - VITE_API_URL=http://localhost:${BACKEND_PORT}/api
+      - VITE_API_URL=/api
     depends_on:
       - backend-dev
     networks:

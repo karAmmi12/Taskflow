@@ -59,7 +59,7 @@ DATABASE_URL=postgresql://\${POSTGRES_USER}:\${POSTGRES_PASSWORD}@\${POSTGRES_HO
 
 # Frontend Configuration
 FRONTEND_PORT=5173
-VITE_API_URL=http://localhost:\${BACKEND_PORT}/api
+VITE_API_URL=/api
 
 # Docker Network
 NETWORK_NAME=taskflow-network
