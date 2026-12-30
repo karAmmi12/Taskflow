@@ -1,6 +1,6 @@
 import { QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, ApiError } from './client';
-import type { Alert, Application, Offer, Task } from './types';
+import type { Alert, Application, GeneratedDocument, Offer, Profile, Task } from './types';
 
 export const queryClient = new QueryClient({
   defaultOptions: {
@@ -11,38 +11,58 @@ export const queryClient = new QueryClient({
   },
 });
 
+// Chaque clé nomme ce qu'une modification doit faire relire.
+type Key = 'applications' | 'tasks' | 'offers' | 'alerts' | 'profile' | 'documents';
+
 export const useApplications = () => useQuery({
-  queryKey: ['applications'],
+  queryKey: ['applications'] satisfies Key[],
   queryFn: async () => (await api.get<{ applications: Application[] }>('applications')).applications,
 });
 
 export const useTasks = () => useQuery({
-  queryKey: ['tasks'],
+  queryKey: ['tasks'] satisfies Key[],
   queryFn: async () => (await api.get<{ tasks: Task[] }>('tasks')).tasks,
 });
 
-export const useOffersToSort = (limit: number) => useQuery({
-  queryKey: ['offers', 'to-sort', limit],
-  queryFn: () => api.get<{ offers: Offer[]; total: number }>(`job-offers?isSaved=false&limit=${limit}`),
+export const useOffersToSort = (limit: number, search = '') => useQuery({
+  queryKey: ['offers', limit, search],
+  queryFn: () => api.get<{ offers: Offer[]; total: number }>(
+    `job-offers?${new URLSearchParams({ isSaved: 'false', limit: String(limit), search })}`),
+  placeholderData: (previous) => previous, // Garde la liste à l'écran pendant la frappe
 });
 
 export const useAlerts = () => useQuery({
-  queryKey: ['alerts'],
+  queryKey: ['alerts'] satisfies Key[],
   queryFn: async () => (await api.get<{ jobAlerts: Alert[] }>('job-alerts')).jobAlerts,
 });
 
-type Change =
-  | { applicationId: string; eventId: string; data: { done: boolean; date?: string } }
-  | { taskId: string; data: { status: Task['status'] } };
+export const useProfile = () => useQuery({
+  queryKey: ['profile'] satisfies Key[],
+  queryFn: async () => (await api.get<{ profile: Profile }>('profiles')).profile,
+});
 
-export const useChange = () => {
+export const useDocuments = () => useQuery({
+  queryKey: ['documents'] satisfies Key[],
+  queryFn: async () => (await api.get<{ documents: GeneratedDocument[] }>('documents')).documents,
+});
+
+export const useRegistrationOpen = () => useQuery({
+  queryKey: ['registration'],
+  queryFn: async () => (await api.get<{ registrationOpen: boolean }>('auth/config')).registrationOpen,
+}).data; // Absent tant que l'API n'a pas répondu
+
+// `leave` quitte l'écran avant la relecture : après une suppression, il n'aurait plus rien à montrer.
+type Change = { path: string; leave?: () => void } & ({ method: 'post' | 'put'; body?: object } | { method: 'del' });
+
+// Envoie une modification, puis relit ce qu'elle a pu changer avant de se dire terminée.
+export const useChange = <T = unknown>(...keys: Key[]) => {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: (change: Change) => ('taskId' in change
-      ? api.put(`tasks/${change.taskId}`, change.data)
-      : api.put(`applications/${change.applicationId}/events/${change.eventId}`, change.data)),
-    // Attend les données à jour : la ligne ne réapparaît pas un instant.
-    onSettled: (_data, _error, change) =>
-      client.invalidateQueries({ queryKey: ['taskId' in change ? 'tasks' : 'applications'] }),
+    mutationFn: (change: Change) => {
+      if (change.method === 'del') return api.del<T>(change.path);
+      return api[change.method]<T>(change.path, change.body ?? {});
+    },
+    onSuccess: (_data, { leave }) => leave?.(),
+    onSettled: () => Promise.all(keys.map((key) => client.invalidateQueries({ queryKey: [key] }))),
   });
 };

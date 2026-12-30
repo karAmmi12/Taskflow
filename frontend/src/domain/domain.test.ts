@@ -3,18 +3,19 @@ import type { Application, ApplicationEvent, Task } from '../api/types';
 import { dayOf, longDate, relativeDay, toIsoDate } from './days';
 import { dueItems } from './due';
 import { summary } from './summary';
-import { threadOf, threadsOf } from './thread';
+import { byLiveliness, threadOf, threadsOf, timeline } from './thread';
 
 const now = dayOf('2026-12-30T00:00:00.000Z');
 let seq = 0;
 const event = (kind: ApplicationEvent['kind'], date: string | null, extra: Partial<ApplicationEvent> = {}): ApplicationEvent =>
   ({ id: `e${++seq}`, seq, kind, step: null, date: date && `${date}T00:00:00.000Z`, certainty: date ? 'exact' : 'unknown', done: true, ...extra });
 const application = (sentOn: string | null, events: ApplicationEvent[] = [], extra: Partial<Application> = {}): Application => ({
-  id: `a${++seq}`, title: 'Dév', company: 'Alan', step: 'sent', sentOn: sentOn && `${sentOn}T00:00:00.000Z`,
+  id: `a${++seq}`, title: 'Dév', company: 'Alan', type: 'emploi', step: 'sent', description: null, notes: null,
+  contactName: null, contactEmail: null, contactPhone: null, jobUrl: null, salary: null, location: null, sentOn: sentOn && `${sentOn}T00:00:00.000Z`,
   sentCertainty: sentOn ? 'exact' : 'unknown', events: [event('step', sentOn, { step: 'sent' }), ...events], ...extra,
 });
 const task = (dueDate: string | null, extra: Partial<Task> = {}): Task =>
-  ({ id: `t${++seq}`, title: 'Refaire le CV', status: 'todo', dueDate: dueDate && `${dueDate}T00:00:00.000Z`, applicationId: null, ...extra });
+  ({ id: `t${++seq}`, title: 'Refaire le CV', description: null, priority: 'medium', tags: [], status: 'todo', dueDate: dueDate && `${dueDate}T00:00:00.000Z`, applicationId: null, ...extra });
 
 test('un jour choisi ne dépend pas du fuseau, un clic suit l’heure locale', () => {
   expect(toIsoDate(dayOf('2026-12-30T00:00:00.000Z'))).toBe('2026-12-30');
@@ -92,4 +93,19 @@ test('la phrase d’ouverture compte les candidatures sans date, sans inventer l
   expect(of(null, null)).toBe('2 candidatures attendent un signe, toutes sans date connue.');
   const early = { ...application(null, [], { step: 'preparing', sentCertainty: null }), events: [event('interview', '2026-12-20', { done: false })] };
   expect(threadOf(early, now).waiting).toBe(false);
+});
+
+test('le fil suit l’ordre des faits ; sans date, un événement garde sa place, et le prévu vient en dernier', () => {
+  const [sent, undated, planned, late] = [
+    event('step', '2026-12-10', { step: 'sent' }), event('step', null, { step: 'interview' }),
+    event('interview', '2026-12-12', { done: false }), event('reply', '2026-12-05'),
+  ];
+  expect(timeline([sent, undated, planned, late])).toEqual([late, sent, undated, planned]);
+});
+
+test('dans une étape, le prochain entretien passe avant les silences', () => {
+  const later = application('2026-12-01', [event('interview', '2027-01-20', { done: false })], { company: 'Plus tard' });
+  const sooner = application('2026-12-01', [event('interview', '2027-01-02', { done: false })], { company: 'Bientôt' });
+  const quiet = application('2026-12-29', [], { company: 'Silence' });
+  expect([quiet, later, sooner].sort(byLiveliness(now)).map(({ company }) => company)).toEqual(['Bientôt', 'Plus tard', 'Silence']);
 });

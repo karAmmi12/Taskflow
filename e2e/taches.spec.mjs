@@ -1,18 +1,28 @@
 import { expect, test } from '@playwright/test';
 import { signIn } from './session.mjs';
 
-test('une tâche créée s’affiche aussitôt et se modifie sans perdre ses données', async ({ page }) => {
+test('une tâche se crée, se modifie sans perdre ses données et se termine', async ({ page }) => {
     await signIn(page);
-    await page.goto('/dashboard');
-    await page.getByRole('button', { name: /nouvelle tâche/i }).click();
-    await page.locator('[name=title]').fill('Préparer Doctolib');
-    await page.locator('[name=description]').fill('Relire l’annonce');
-    await page.locator('form button[type=submit]').click();
+    await page.request.post('/api/tasks', { data: { title: 'Ancienne', priority: 'high', tags: ['cv'], status: 'in_progress' } });
+    await page.goto('/taches');
+    await expect(page.getByText('priorité haute, cv')).toBeVisible();
+    await page.getByLabel('Nouvelle tâche').fill('Préparer Doctolib');
+    await page.getByRole('button', { name: 'Ajouter la tâche' }).click();
     await expect(page.getByText('Préparer Doctolib')).toBeVisible();
 
-    await page.getByRole('button', { name: 'Modifier', exact: true }).click();
-    await expect(page.locator('[name=title]')).toHaveValue('Préparer Doctolib');
-    await expect(page.locator('[name=description]')).toHaveValue('Relire l’annonce');
+    await page.getByRole('button', { name: 'Modifier : Ancienne' }).click();
+    await page.getByLabel('Détails').fill('Relire l’annonce');
+    await page.getByRole('button', { name: 'Enregistrer' }).click();
+    const row = page.getByRole('listitem').filter({ hasText: 'Ancienne' });
+    await expect(row).toContainText('Relire l’annonce');
+    await expect(row).toContainText('priorité haute, cv');
+
+    await row.getByRole('button', { name: 'Terminée' }).click();
+    await expect(page.getByText('Terminées (1)')).toBeVisible();
+    await page.getByRole('button', { name: 'Annuler' }).click();
+    await expect(page.getByText('Terminées (1)')).toHaveCount(0);
+    const { tasks } = await (await page.request.get('/api/tasks')).json();
+    expect(tasks.find(({ title }) => title === 'Ancienne').status).toBe('in_progress');
 });
 
 test('inscriptions fermées : le lien disparaît et la page l’explique', async ({ page }) => {

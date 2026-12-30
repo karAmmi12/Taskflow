@@ -14,6 +14,7 @@
     "test:e2e": "npm run db:up && playwright test"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.66.1"
   }
 }

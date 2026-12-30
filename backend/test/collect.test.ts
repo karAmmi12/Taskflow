@@ -74,6 +74,17 @@ test('une offre supprimée ne revient pas à la collecte suivante', async () => 
     expect((await user.get('job-offers/stats')).body.stats.total).toBe(0);
 });
 
+test('écarter une offre s’annule, et jamais celle d’un autre compte', async () => {
+    const [user, other] = [await newUser(), await newUser()];
+    await collectOffers(await newAlert(user), [source('Adzuna', offer('1'))]);
+    const [{ id }] = await offersOf(user);
+    await user.put(`job-offers/${id}/status`, { isDismissed: true });
+    expect(await offersOf(user)).toEqual([]);
+    expect((await other.put(`job-offers/${id}/status`, { isDismissed: false })).status).toBe(404);
+    await user.put(`job-offers/${id}/status`, { isDismissed: false });
+    expect(await offersOf(user)).toHaveLength(1);
+});
+
 test('le ménage retire les annonces disparues depuis un mois, jamais celles d’une candidature', async () => {
     const user = await newUser();
     const alert = await newAlert(user);

@@ -3,7 +3,7 @@ import { defineConfig, devices } from '@playwright/test';
 // Ports et base distincts du développement : les deux peuvent tourner ensemble.
 export default defineConfig({
     testDir: './e2e',
-    use: { baseURL: 'http://127.0.0.1:5183', trace: 'retain-on-failure' },
+    use: { baseURL: 'http://127.0.0.1:5183', locale: 'fr-FR', timezoneId: 'Europe/Paris', trace: 'retain-on-failure' },
     projects: [
         { name: 'ordinateur', use: { ...devices['Desktop Chrome'] } },
         { name: 'mobile', use: { ...devices['Pixel 7'] } }
