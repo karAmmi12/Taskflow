@@ -85,7 +85,7 @@ const JobOfferFilterBar = ({
           
           <div className="flex items-center space-x-4 text-sm">
             <span className="text-slate-600 dark:text-slate-400">
-              APIs: <strong className="text-green-600 dark:text-green-400">{stats.apiStatus.total}</strong>
+              Sources : <strong className="text-slate-900 dark:text-white">{stats.sources.join(', ') || 'aucune'}</strong>
             </span>
           </div>
         </div>

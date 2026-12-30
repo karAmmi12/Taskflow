@@ -4,6 +4,7 @@ import JobAlertCard from '../components/JobAlerts/JobAlertCard';
 import JobAlertModal from '../components/JobAlerts/JobAlertModal';
 import JobAlertFilterBar from '../components/JobAlerts/JobAlertFilterBar';
 import JobAlertStats from '../components/JobAlerts/JobAlertStats';
+import SearchResult from '../components/JobAlerts/SearchResult';
 import useJobAlertStore from '../store/jobAlertStore';
 
 const JobAlerts = () => {
@@ -26,7 +27,8 @@ const JobAlerts = () => {
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingAlert, setEditingAlert] = useState(null);
-  const [processingAlert, setProcessingAlert] = useState(null); // NOUVEAU - Pour tracking
+  const [processingAlert, setProcessingAlert] = useState(null);
+  const [searchResult, setSearchResult] = useState(null);
 
   useEffect(() => {
     fetchJobAlerts();
@@ -62,45 +64,13 @@ const JobAlerts = () => {
   };
 
   const handleProcessAlert = async (alertId) => {
-    try {
-      // Trouver l'alerte pour avoir son nom
-      const alertItem = jobAlerts.find(a => a.id === alertId);
-      const alertName = alertItem ? alertItem.title : 'cette alerte';
-      
-      // Marquer l'alerte comme en cours de traitement
-      setProcessingAlert(alertId);
-      
-      console.log(`🔄 Traitement de l'alerte "${alertName}" en cours...`);
-      
-      const result = await processAlert(alertId);
-      
-      if (result.success) {
-        const newOffersCount = result.result.newOffers || 0;
-        const totalFound = result.result.totalFound || 0;
-        
-        // Notification de succès
-        if (newOffersCount > 0) {
-          const message = `✅ Traitement terminé !\n${newOffersCount} nouvelles offres trouvées sur ${totalFound} au total pour "${alertName}".`;
-          window.alert(message);
-          
-          // Proposer de voir les offres
-          const goToOffers = window.confirm('Voulez-vous voir les nouvelles offres trouvées ?');
-          if (goToOffers) {
-            window.location.href = '/job-offers';
-          }
-        } else {
-          window.alert(`✅ Traitement terminé pour "${alertName}" !\nAucune nouvelle offre trouvée cette fois-ci (${totalFound} offres analysées).`);
-        }
-      } else {
-        window.alert(`❌ Erreur lors du traitement de "${alertName}": ${result.error}`);
-      }
-    } catch (error) {
-      console.error('Erreur handleProcessAlert:', error);
-      window.alert('❌ Une erreur inattendue s\'est produite lors du traitement de l\'alerte');
-    } finally {
-      // Arrêter l'indicateur de traitement
-      setProcessingAlert(null);
-    }
+    setProcessingAlert(alertId);
+    setSearchResult(null);
+    const { success, result, error: message } = await processAlert(alertId);
+    const title = jobAlerts.find((item) => item.id === alertId)?.title;
+    setSearchResult({ title, report: success ? result : null, error: message });
+    setProcessingAlert(null);
+    fetchJobAlerts();
   };
 
   const handleModalSubmit = async (alertData) => {
@@ -159,10 +129,12 @@ const JobAlerts = () => {
         {processingAlert && (
           <div className="mb-6 p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
             <p className="text-sm text-blue-600 dark:text-blue-400">
-              🔄 Traitement de l'alerte en cours... Veuillez patienter.
+              Recherche en cours…
             </p>
           </div>
         )}
+
+        {searchResult && <SearchResult {...searchResult} />}
 
         {/* Stats */}
         <JobAlertStats stats={stats} />
@@ -197,7 +169,7 @@ const JobAlerts = () => {
                     onEdit={handleEditAlert}
                     onDelete={handleDeleteAlert}
                     onProcessAlert={handleProcessAlert}
-                    isProcessing={processingAlert === alertItem.id} // NOUVEAU - Passer l'état de traitement
+                    isProcessing={processingAlert === alertItem.id}
                   />
                 ))}
                 {alertsByStatus.active.length === 0 && (

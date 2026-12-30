@@ -1,5 +1,6 @@
 import { Calendar, MapPin, Building2, Euro, Clock, Edit2, Trash2, Bell, BellOff, Play, Pause, Search } from 'lucide-react';
 import { useState } from 'react';
+import { failuresOf } from '../../domain/offerReport';
 
 const JobAlertCard = ({ alert, onEdit, onDelete, onProcessAlert }) => {
   const [isToggling, setIsToggling] = useState(false);
@@ -12,6 +13,8 @@ const JobAlertCard = ({ alert, onEdit, onDelete, onProcessAlert }) => {
       year: 'numeric',
     });
   };
+
+  const failures = failuresOf(alert.lastReport);
 
   const frequencyLabels = {
     daily: 'Quotidienne',
@@ -165,6 +168,12 @@ const JobAlertCard = ({ alert, onEdit, onDelete, onProcessAlert }) => {
             </span>
           </div>
         )}
+
+        {failures.map(({ source, error }) => (
+          <p key={source} className="text-sm text-red-600 dark:text-red-400">
+            {source} : {error}
+          </p>
+        ))}
 
         {/* Footer */}
         <div className="flex items-center justify-between pt-3 mt-4 border-t border-slate-100 dark:border-slate-700">
