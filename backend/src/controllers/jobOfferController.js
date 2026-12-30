@@ -1,8 +1,7 @@
 import { choiceInclude, choiceOf, pursueOffer, releaseOffer } from '../candidature.ts';
 import { InputError } from '../input.ts';
 import { prisma } from '../prisma.ts';
-import alertProcessor from '../services/alertProcessor.js';
-import jobSearchService from '../services/jobSearchService.js';
+import { collectOffers, getSources } from '../offers/collect.ts';
 
 // Ce que l'utilisateur a décidé se lit sur la candidature liée à l'offre.
 const withChoice = (offer) => {
@@ -14,12 +13,18 @@ const withChoice = (offer) => {
 // Récupérer les offres d'emploi de l'utilisateur
 const getJobOffers = async (req, res) => {
     try {
-        const { alertId, source, isRead, isSaved, minScore, limit = 50 } = req.query;
+        const { alertId, source, isRead, isSaved, minScore, search } = req.query;
+        const limit = Math.min(Math.max(parseInt(req.query.limit) || 50, 1), 200);
         
         const filters = {
-            userId: req.userId
+            userId: req.userId,
+            dismissedAt: null
         };
         
+        if (typeof search === 'string' && search.trim()) {
+            const contains = { contains: search.trim(), mode: 'insensitive' };
+            filters.OR = [{ title: contains }, { company: contains }, { location: contains }];
+        }
         if (alertId) filters.alertId = alertId;
         if (source) filters.source = source;
         if (isRead !== undefined) filters.isRead = isRead === 'true';
@@ -36,7 +41,7 @@ const getJobOffers = async (req, res) => {
                 { matchScore: 'desc' },
                 { publishedAt: 'desc' }
             ],
-            take: parseInt(limit)
+            take: limit
         });
 
         res.json({
@@ -101,7 +106,7 @@ const processAlert = async (req, res) => {
             return res.status(404).json({ error: "Alerte non trouvée" });
         }
 
-        const result = await alertProcessor.processAlert(alertId);
+        const result = await collectOffers(alert);
         
         res.json({
             message: "Traitement terminé",
@@ -121,27 +126,28 @@ const getOfferStats = async (req, res) => {
         // Statistiques par source
         const stats = await prisma.jobOffer.groupBy({
             by: ['source'],
-            where: { userId },
+            where: { userId, dismissedAt: null },
             _count: { _all: true },
             _avg: { matchScore: true }
         });
 
         // Compter les totaux
         const totalCount = await prisma.jobOffer.count({
-            where: { userId }
+            where: { userId, dismissedAt: null }
         });
 
         // Compter les offres lues
         const readCount = await prisma.jobOffer.count({
             where: { 
                 userId,
+                dismissedAt: null,
                 isRead: true 
             }
         });
 
         // Offres gardées et candidatures envoyées
         const chosen = await prisma.jobOffer.findMany({
-            where: { userId, applicationId: { not: null } },
+            where: { userId, dismissedAt: null, applicationId: { not: null } },
             select: choiceInclude
         });
         const appliedCount = chosen.filter(offer => choiceOf(offer) === 'sent').length;
@@ -151,6 +157,7 @@ const getOfferStats = async (req, res) => {
         const recentOffers = await prisma.jobOffer.count({
             where: {
                 userId,
+                dismissedAt: null,
                 createdAt: {
                     gte: new Date(Date.now() - 7 * 24 * 60 * 60 * 1000) // 7 jours
                 }
@@ -169,7 +176,7 @@ const getOfferStats = async (req, res) => {
                     count: s._count._all,
                     avgScore: Math.round(s._avg.matchScore || 0)
                 })),
-                apiStatus: jobSearchService.getApiStatus()
+                sources: getSources().map(source => source.name)
             }
         });
     } catch (error) {
@@ -191,8 +198,10 @@ const deleteJobOffer = async (req, res) => {
             return res.status(404).json({ error: "Offre non trouvée" });
         }
 
-        await prisma.jobOffer.delete({
-            where: { id }
+        // Écartée et non effacée : la prochaine collecte la ferait revenir.
+        await prisma.jobOffer.update({
+            where: { id },
+            data: { dismissedAt: new Date() }
         });
 
         res.json({ message: "Offre supprimée avec succès" });

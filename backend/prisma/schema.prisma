@@ -86,6 +86,7 @@ model Application {
   company      String // Entreprise
   type         String // "stage" ou "emploi"
   step         Step // Toujours égale au dernier événement d'étape
+  fromOffer    Boolean  @default(false) // Créée en gardant une offre, et non saisie à la main
   description  String? // Copie du texte de l'offre
   notes        String?
   contactName  String?
@@ -131,7 +132,7 @@ model ApplicationEvent {
 }
 
 model JobOffer {
-  id          String   @id @default(uuid())
+  id          String    @id @default(uuid())
   externalId  String // ID de l'offre sur l'API externe
   title       String // Titre du poste
   company     String // Entreprise
@@ -142,12 +143,13 @@ model JobOffer {
   url         String // URL vers l'offre
   source      String // Source (Adzuna, JobTome, etc.)
   publishedAt DateTime // Date de publication
-  matchScore  Int      @default(0) // Score de pertinence
-  isRead      Boolean  @default(false) // Lu par l'utilisateur
-  isSaved     Boolean  @default(false) // Ancienne colonne, remplacée par applicationId ; supprimée à l'étape 1.8
-  isApplied   Boolean  @default(false) // Ancienne colonne, remplacée par applicationId ; supprimée à l'étape 1.8
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  matchScore  Int       @default(0) // Score de pertinence
+  isRead      Boolean   @default(false) // Lu par l'utilisateur
+  dismissedAt DateTime? // Écartée : gardée en base pour ne pas revenir à la collecte suivante
+  isSaved     Boolean   @default(false) // Ancienne colonne, remplacée par applicationId ; supprimée à l'étape 1.8
+  isApplied   Boolean   @default(false) // Ancienne colonne, remplacée par applicationId ; supprimée à l'étape 1.8
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
 
   alertId String // Alerte qui a généré cette offre
   alert   JobAlert @relation(fields: [alertId], references: [id], onDelete: Cascade)
@@ -159,7 +161,7 @@ model JobOffer {
   applicationId String?
   application   Application? @relation(fields: [applicationId], references: [id], onDelete: SetNull)
 
-  @@unique([externalId, source]) // Éviter les doublons
+  @@unique([userId, source, externalId]) // Chaque compte a ses propres offres
   @@index([applicationId])
   @@index([userId])
   @@index([alertId])
@@ -168,18 +170,19 @@ model JobOffer {
 }
 
 model JobAlert {
-  id        String    @id @default(uuid())
-  title     String // Titre de l'alerte (ex: "Développeur React")
-  keywords  String[]  @default([]) // Mots-clés de recherche
-  location  String? // Localisation
-  company   String? // Entreprise ciblée
-  salary    String? // Fourchette salariale
-  contract  String? // Type de contrat (CDI, stage, etc.)
-  active    Boolean   @default(true) // Alerte active ou non
-  frequency String    @default("daily") // daily, weekly
-  lastCheck DateTime? // Dernière vérification
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
+  id         String    @id @default(uuid())
+  title      String // Titre de l'alerte (ex: "Développeur React")
+  keywords   String[]  @default([]) // Mots-clés de recherche
+  location   String? // Localisation
+  company    String? // Entreprise ciblée
+  salary     String? // Fourchette salariale
+  contract   String? // Type de contrat (CDI, stage, etc.)
+  active     Boolean   @default(true) // Alerte active ou non
+  frequency  String    @default("daily") // daily, weekly
+  lastCheck  DateTime? // Dernière recherche où au moins une source a répondu
+  lastReport Json? // Résultat de chaque source à la dernière tentative, voir src/offers/collect.ts
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
 
   userId String
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)

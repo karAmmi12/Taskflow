@@ -12,6 +12,8 @@ const env = {
     HOST: '127.0.0.1',
     PORT: API_PORT,
     REGISTRATION_OPEN: 'true',
+    // Offres fictives, sans réseau. Pour les vrais sites : OFFER_SOURCE=real npm run dev, avec les clés dans backend/.env.
+    OFFER_SOURCE: process.env.OFFER_SOURCE ?? 'memory',
     DATABASE_URL: `postgresql://taskflow_local:taskflow_local@127.0.0.1:55432/${DB_NAME}`,
     JWT_SECRET: 'secret-local-sans-valeur',
     VITE_API_URL: '/api',
