@@ -33,7 +33,8 @@ const Login = () => {
       {access?.demoOpen && (
         <section aria-labelledby="demo" className="mt-10 border-t border-line pt-6">
           <h2 id="demo" className="text-xl font-bold tracking-tight">Découvrir sans compte</h2>
-          <p className="mt-2 mb-4">Une recherche d'emploi inventée, à modifier comme vous voulez. Tout est effacé après 24 heures.</p>
+          <p className="mt-2">Une recherche d'emploi inventée, à modifier comme vous voulez. Tout est effacé après 24 heures.</p>
+          <p className="mb-4 font-semibold">N'entrez pas de données personnelles.</p>
           <div className="grid gap-3">
             <Button disabled={loading} onClick={() => { setTrying(true); startDemo(); }}>{trying && loading ? 'Préparation…' : 'Essayer'}</Button>
             {trying && alert}

@@ -5,12 +5,7 @@
     <link rel="icon" type="image/svg+xml" href="/logo.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>TaskFlow</title>
-    <script>
-      // Avant le premier affichage, pour ne pas éblouir en mode sombre. Voir src/ui/theme.ts.
-      const theme = localStorage.getItem('theme');
-      document.documentElement.classList.toggle('dark',
-        theme ? theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches);
-    </script>
+    <script src="/theme.js"></script>
   </head>
   <body>
     <div id="root"></div>

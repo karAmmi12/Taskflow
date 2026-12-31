@@ -1,0 +1,32 @@
+{
+	admin off
+}
+
+# Caddy obtient et renouvelle seul le certificat HTTPS de cette adresse.
+{$SITE_ADDRESS} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		# « unsafe-inline » et « data: » servent à l'aperçu des CV, qui embarque ses styles et ses polices.
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+		-Server
+	}
+
+	handle /api/* {
+		reverse_proxy api:5000
+	}
+
+	handle {
+		root * /srv
+		@fixe path /assets/*
+		header @fixe Cache-Control "public, max-age=31536000, immutable"
+		@autre not path /assets/*
+		header @autre Cache-Control no-cache
+		try_files {path} /index.html
+		file_server
+	}
+}
