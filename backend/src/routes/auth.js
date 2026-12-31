@@ -1,19 +1,14 @@
 import express from 'express';
-import { rateLimit } from 'express-rate-limit';
 import { getConfig, register, login, logout, getProfile } from '../controllers/authController.ts';
+import { limit } from '../limit.ts';
 import { requireSession } from '../session.ts';
 
 const router = express.Router();
 
-const limit = (options) => rateLimit({
-    standardHeaders: true,
-    legacyHeaders: false,
-    message: { error: 'Trop de tentatives. Réessayez plus tard.' },
-    ...options
-});
+const message = 'Trop de tentatives. Réessayez plus tard.';
 // Seuls les échecs de connexion comptent.
-const loginLimit = limit({ windowMs: 15 * 60 * 1000, limit: 10, skipSuccessfulRequests: true });
-const registerLimit = limit({ windowMs: 60 * 60 * 1000, limit: 20 });
+const loginLimit = limit(message, { windowMs: 15 * 60 * 1000, limit: 10, skipSuccessfulRequests: true });
+const registerLimit = limit(message, { windowMs: 60 * 60 * 1000, limit: 20 });
 
 router.get('/config', getConfig);
 router.post('/register', registerLimit, register);

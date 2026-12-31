@@ -5,28 +5,13 @@ import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, expect, test } from 'vitest';
-import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
-import { PROFILE } from '../../scripts/example-data.mjs';
+import { PROFILE } from '../src/demo/example.ts';
 import { toPdf } from '../src/documents/pdf.ts';
 import { prisma } from '../src/prisma.ts';
-import { newUser } from './helpers.ts';
+import { download, newUser, readPdf as read } from './helpers.ts';
 
 const temp = mkdtempSync(join(tmpdir(), 'taskflow-'));
 afterAll(() => rmSync(temp, { recursive: true, force: true }));
-
-const read = async (pdf: Buffer) => {
-    const document = await getDocument({ data: new Uint8Array(pdf) }).promise;
-    const pages = await Promise.all(Array.from({ length: document.numPages }, async (_, index) => {
-        const { items } = await (await document.getPage(index + 1)).getTextContent();
-        return items.map((item) => ('str' in item ? item.str : '')).join(' ');
-    }));
-    return { pages: pages.length, text: pages.join(' ').replace(/\s+/g, ' ') };
-};
-const download = (user: Awaited<ReturnType<typeof newUser>>, id: string) => user.get(`documents/${id}/pdf`).buffer(true).parse((res, done) => {
-    const chunks: Buffer[] = [];
-    res.on('data', (chunk) => chunks.push(chunk));
-    res.on('end', () => done(null, Buffer.concat(chunks)));
-});
 
 const withCv = async () => {
     const user = await newUser();

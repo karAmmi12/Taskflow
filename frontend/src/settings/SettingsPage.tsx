@@ -23,7 +23,9 @@ const SettingsPage = () => {
         <div className="border-t border-line pt-4">
           <p className="font-semibold">{user?.name}</p>
           <p className="break-all text-soft">{user?.email}</p>
-          <Button className="mt-4" onClick={async () => setError((await logout()).error)}>Se déconnecter</Button>
+          {user?.demoExpiresAt
+            ? <p className="mt-4 max-w-[60ch]">Ce compte de démonstration n'a pas de mot de passe. « Quitter la démo », en haut de la page, l'efface.</p>
+            : <Button className="mt-4" onClick={async () => setError((await logout()).error)}>Se déconnecter</Button>}
           {error && <p role="alert" className="mt-3">Déconnexion impossible. {error}</p>}
         </div>
       </Section>

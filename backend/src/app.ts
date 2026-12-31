@@ -4,6 +4,7 @@ import { InputError } from './input.ts';
 import { prisma } from './prisma.ts';
 import applicationRoutes from './routes/applications.js';
 import authRoutes from './routes/auth.js';
+import demoRoutes from './routes/demo.ts';
 import documentRoutes from './routes/documents.ts';
 import jobAlertRoutes from './routes/jobAlerts.js';
 import jobOfferRoutes from './routes/jobOffers.js';
@@ -32,6 +33,7 @@ app.get('/health', async (_req, res) => {
 });
 
 app.use('/api/auth', authRoutes);
+app.use('/api/demo', demoRoutes);
 app.use('/api/tasks', taskRoutes);
 app.use('/api/applications', applicationRoutes);
 app.use('/api/job-alerts', jobAlertRoutes);

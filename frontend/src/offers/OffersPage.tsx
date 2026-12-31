@@ -6,7 +6,7 @@ import Button from '../ui/Button';
 import Field from '../ui/Field';
 import Loaded from '../ui/Loaded';
 import UndoLine from '../ui/UndoLine';
-import { linkClass } from '../ui/link';
+import { adLink, linkClass } from '../ui/link';
 
 const LIMIT = 50;
 
@@ -61,7 +61,7 @@ const OffersPage = () => {
                       <Button disabled={change.isPending} onClick={() => act(offer, 'keep')}>Garder</Button>
                       <Button disabled={change.isPending} onClick={() => act(offer, 'dismiss')}>Écarter</Button>
                       <Button quiet disabled={change.isPending} onClick={() => act(offer, 'sent')}>J'ai déjà postulé</Button>
-                      <a href={offer.url} target="_blank" rel="noreferrer" className={linkClass}>Ouvrir l'annonce</a>
+                      {adLink(offer.url) && <a href={offer.url} target="_blank" rel="noreferrer" className={linkClass}>Ouvrir l'annonce</a>}
                     </div>
                   </li>
                 ))}

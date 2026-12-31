@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { useRegistrationOpen } from '../api/queries';
+import { useAccess } from '../api/queries';
 import Button from '../ui/Button';
 import Field from '../ui/Field';
 import { linkClass } from '../ui/link';
@@ -9,7 +9,7 @@ import useSession from './session';
 
 const Register = () => {
   const { register, loading, error, clearError } = useSession();
-  const registrationOpen = useRegistrationOpen();
+  const access = useAccess();
   const [mismatch, setMismatch] = useState(false);
   useEffect(() => clearError, [clearError]);
 
@@ -22,7 +22,7 @@ const Register = () => {
 
   return (
     <GuestPage title="Créer un compte">
-      {registrationOpen === false ? <p className="mt-8">Les inscriptions sont fermées.</p> : (
+      {access?.registrationOpen === false ? <p className="mt-8">Les inscriptions sont fermées.</p> : (
         <form onSubmit={submit} className="mt-8 grid gap-5">
           <Field label="Nom" name="name" required autoComplete="name" />
           <Field label="E-mail" name="email" type="email" required autoComplete="email" />

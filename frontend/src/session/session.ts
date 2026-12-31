@@ -2,7 +2,8 @@ import { create } from 'zustand';
 import { api, ApiError, whenSessionLost } from '../api/client';
 import { queryClient } from '../api/queries';
 
-export type User = { id: string; email: string; name: string };
+// `demoExpiresAt` : l'espace est une démonstration, effacée à cette date.
+export type User = { id: string; email: string; name: string; demoExpiresAt?: string | null };
 type Result = { success: boolean; error?: string };
 
 type Session = {
@@ -11,9 +12,11 @@ type Session = {
   isAuthenticated: boolean;
   loading: boolean; // Un formulaire est en cours d'envoi
   error: string | null;
+  demoEnded: boolean; // La démonstration en cours vient d'expirer
   restore: () => Promise<void>;
   login: (credentials: object) => Promise<Result>;
   register: (account: object) => Promise<Result>;
+  startDemo: () => Promise<Result>;
   logout: () => Promise<Result>;
   clearError: () => void;
 };
@@ -22,9 +25,13 @@ const useSession = create<Session>((set, get) => {
   const signedIn = (user: User | null) => {
     // Rien d'un compte ne doit rester visible dans le suivant.
     if (get().user?.id !== user?.id) queryClient.clear();
-    set({ status: 'ready', user, isAuthenticated: user !== null, loading: false, error: null });
+    set({ status: 'ready', user, isAuthenticated: user !== null, loading: false, error: null, demoEnded: false });
   };
-  whenSessionLost(() => signedIn(null));
+  whenSessionLost(() => {
+    const demoEnded = Boolean(get().user?.demoExpiresAt);
+    signedIn(null);
+    set({ demoEnded });
+  });
 
   const submit = async (path: string, body: object): Promise<Result> => {
     set({ loading: true, error: null });
@@ -44,6 +51,7 @@ const useSession = create<Session>((set, get) => {
     isAuthenticated: false,
     loading: false,
     error: null,
+    demoEnded: false,
 
     restore: async () => {
       set({ status: 'loading' });
@@ -57,6 +65,7 @@ const useSession = create<Session>((set, get) => {
     },
     login: (credentials) => submit('auth/login', credentials),
     register: (account) => submit('auth/register', account),
+    startDemo: () => submit('demo', {}),
     logout: async () => {
       try {
         await api.post('auth/logout');

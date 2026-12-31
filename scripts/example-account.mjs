@@ -1,26 +1,11 @@
-// Crée un compte rempli d'exemples sur l'app locale, déjà lancée avec `npm run dev`.
-import { fillExample } from './example-data.mjs';
+// Crée un compte rempli d'exemples dans la base locale de `npm run dev`.
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 
-const url = `http://127.0.0.1:${process.env.API_PORT ?? '5050'}/api`;
-const email = `exemple-${Date.now().toString(36)}@example.test`;
-const password = 'exemple-local';
-let cookie = '';
-
-const send = async (method, path, data) => {
-    const response = await fetch(`${url}/${path}`, {
-        method, headers: { 'Content-Type': 'application/json', Cookie: cookie }, body: data && JSON.stringify(data)
-    });
-    const body = await response.json();
-    if (!response.ok) throw new Error(`${path} : ${body.error}`);
-    cookie ||= response.headers.getSetCookie()[0]?.split(';')[0] ?? '';
-    return body;
-};
-
-try {
-    await send('POST', 'auth/register', { name: 'Camille Exemple', email, password });
-    await fillExample(send);
-    console.log(`Compte d'exemple créé.\n  E-mail : ${email}\n  Mot de passe : ${password}`);
-} catch (error) {
-    console.error(error.cause?.code === 'ECONNREFUSED' ? "L'app n'est pas lancée. Faites d'abord : npm run dev" : error.message);
-    process.exitCode = 1;
-}
+const { DB_NAME = 'taskflow_dev' } = process.env;
+const { status } = spawnSync(process.execPath, ['scripts/fill-example.ts'], {
+    cwd: fileURLToPath(new URL('../backend', import.meta.url)), stdio: 'inherit',
+    env: { ...process.env, DATABASE_URL: `postgresql://taskflow_local:taskflow_local@127.0.0.1:55432/${DB_NAME}` }
+});
+if (status !== 0) console.error("Le compte n'a pas été créé. Lancez d'abord : npm run dev");
+process.exitCode = status ?? 1;

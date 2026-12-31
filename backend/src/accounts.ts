@@ -1,4 +1,5 @@
 import bcrypt from 'bcrypt';
+import { removeFile } from './documents/files.ts';
 import { InputError, readInput, requiredText } from './input.ts';
 import { prisma } from './prisma.ts';
 
@@ -23,4 +24,11 @@ export const createAccount = async (input: unknown) => {
         data: { name, email, password: await bcrypt.hash(password, 10) },
         select: { id: true, email: true, name: true, createdAt: true }
     });
+};
+
+// Tout ce qui appartient au compte part avec lui : la base s'en charge, sauf pour les fichiers.
+export const deleteAccount = async (userId: string) => {
+    const files = await prisma.generatedDocument.findMany({ where: { userId, filePath: { not: null } }, select: { filePath: true } });
+    await prisma.user.deleteMany({ where: { id: userId } });
+    for (const { filePath } of files) await removeFile(filePath!);
 };

@@ -1,11 +1,26 @@
 // Une recherche d'emploi fictive, datée par rapport au jour courant. Entreprises inventées.
-// `send(method, path, data)` appelle l'API au nom du compte et renvoie la réponse.
+// Sert à la démo, à `npm run example` et aux tests dans le navigateur.
 
-const now = new Date();
-export const day = (gap) =>
-    new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate() + gap)).toISOString().slice(0, 10);
+import type { Step } from '@prisma/client';
+import { addEvent, createCandidature } from '../candidature.ts';
+import { createDocument, updateDocument } from '../documents/documents.ts';
+import { collectOffers } from '../offers/collect.ts';
+import { memorySource } from '../offers/memory.ts';
+import { prisma } from '../prisma.ts';
+import { updateProfile } from '../profile.ts';
 
-const APPLICATIONS = [
+// Le jour de Paris : à minuit passé, le serveur peut encore être à la veille.
+const day = (gap: number) => {
+    const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Paris' }).format(new Date());
+    return new Date(Date.parse(today) + gap * 24 * 60 * 60 * 1000);
+};
+
+type Example = {
+    company: string; title: string; type?: string; step: Step;
+    sentOn?: number | null; interviewOn?: number; followUpOn?: number; events?: ['reply' | 'follow_up', number][];
+};
+
+const APPLICATIONS: Example[] = [
     { company: 'Moulin Vert', title: 'Développeuse ou développeur React', step: 'interview', sentOn: -26, interviewOn: 6, events: [['reply', -5]] },
     { company: 'Halle aux Grains', title: 'Stage développement web', type: 'stage', step: 'sent', sentOn: -3 },
     { company: 'Librairie Nomade', title: 'Développeur Node.js', step: 'interview', sentOn: -33, interviewOn: 0, events: [['reply', -8]] },
@@ -50,22 +65,34 @@ export const PROFILE = {
     hobbies: ['Voile légère', 'Reliure', 'Chant choral']
 };
 
-export const fillExample = async (send) => {
-    await send('PUT', 'profiles', PROFILE);
-    const date = (gap) => (typeof gap === 'number' ? day(gap) : gap);
-    const ids = {};
-    for (const { events = [], sentOn, interviewOn, followUpOn, type = 'emploi', ...rest } of APPLICATIONS) {
-        const { application } = await send('POST', 'applications', {
-            ...rest, type, sentOn: date(sentOn), interviewOn: date(interviewOn), followUpOn: date(followUpOn)
-        });
-        ids[rest.company] = application.id;
-        for (const [kind, gap] of events) {
-            await send('POST', `applications/${application.id}/events`, { kind, date: day(gap), done: true });
-        }
+// Écrite à la main, avec les seuls faits du profil ci-dessus.
+const LETTER = `Madame, Monsieur,
+
+Vous cherchez une personne pour reprendre l'interface de votre site. C'est le travail que je préfère : partir de ce que les gens viennent faire, puis retirer ce qui les ralentit.
+
+À l'Atelier des Marées, j'ai refait le parcours de réservation de 140 clubs de voile. Il comptait sept écrans, il en compte trois. Je l'ai construit en React et TypeScript, avec des tests de bout en bout lancés à chaque livraison.
+
+Avant cela, au Studio Papier Peint, j'ai créé une bibliothèque de composants accessibles, reprise sur neuf projets de musées et de maisons d'édition. J'y ai appris à livrer des interfaces que d'autres peuvent reprendre sans moi.
+
+Je serais heureuse de vous montrer ces projets et de parler des vôtres.
+
+Je vous prie d'agréer, Madame, Monsieur, mes salutations distinguées.`;
+
+export const fillExample = async (userId: string) => {
+    await updateProfile(userId, PROFILE);
+    const date = (gap?: number | null) => (typeof gap === 'number' ? day(gap) : gap);
+    const ids: Record<string, string> = {};
+    for (const { events = [], sentOn, interviewOn, followUpOn, type = 'emploi', step, company, title } of APPLICATIONS) {
+        const { id } = await createCandidature(userId, { company, title, type },
+            { step, sentOn: date(sentOn), interviewOn: date(interviewOn), followUpOn: date(followUpOn) });
+        ids[company] = id;
+        for (const [kind, gap] of events) await addEvent(userId, id, { kind, date: day(gap), done: true });
     }
-    await send('POST', 'tasks', { title: 'Adapter le CV au poste', dueDate: day(0), applicationId: ids['Serres du Vexin'] });
-    await send('POST', 'tasks', { title: "Demander une recommandation à l'ancienne équipe", dueDate: day(5) });
-    const { jobAlert } = await send('POST', 'job-alerts', { title: 'React', keywords: ['react', 'node.js'] });
-    await send('POST', `job-offers/process/${jobAlert.id}`);
-    await send('POST', 'documents', { type: 'cv', applicationId: ids['Serres du Vexin'] });
+    const applicationId = ids['Serres du Vexin'];
+    await prisma.task.create({ data: { userId, title: 'Adapter le CV au poste', dueDate: day(0), applicationId } });
+    await prisma.task.create({ data: { userId, title: "Demander une recommandation à l'ancienne équipe", dueDate: day(5) } });
+    await collectOffers(await prisma.jobAlert.create({ data: { userId, title: 'React', keywords: ['react', 'node.js'] } }), [memorySource()]);
+    await createDocument(userId, 'cv', applicationId);
+    const { document } = await createDocument(userId, 'cover_letter', applicationId);
+    await updateDocument(userId, document.id, {}, { body: LETTER });
 };

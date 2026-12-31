@@ -11,6 +11,8 @@ export default defineConfig({
             NODE_ENV: 'test',
             JWT_SECRET: 'secret-de-test-sans-valeur',
             REGISTRATION_OPEN: 'true',
+            DEMO_OPEN: 'true',
+            TRUST_PROXY: '1', // Un test peut se donner une adresse avec X-Forwarded-For
             DATABASE_URL: 'postgresql://taskflow_local:taskflow_local@127.0.0.1:55432/taskflow_test',
             OFFER_SOURCE: 'memory',
             ADZUNA_APP_ID: '', ADZUNA_APP_KEY: '',

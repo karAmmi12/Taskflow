@@ -24,3 +24,4 @@ Les mots du projet, avec leur nom dans le code.
 | **Profil** | Le parcours de l'utilisateur, une seule fois. Chaque élément y garde le même identifiant. | `UserProfile`, `src/profile.ts` |
 | **Document** | Un CV ou une lettre : un contenu enregistré, copié du profil puis modifiable à part. | `GeneratedDocument`, `src/documents/content.ts` |
 | **Modèle** | La mise en page d'un CV, à une ou deux colonnes. L'aperçu et le PDF viennent du même HTML. | `src/documents/html.ts` |
+| **Espace de démonstration** | Un compte rempli d'une recherche fictive, ouvert par « Essayer » et effacé après 24 h. Sans mot de passe, sans clé, sans vraie source d'offres. | `demoExpiresAt`, `src/demo/space.ts` |

@@ -1,5 +1,4 @@
 import express from 'express';
-import { rateLimit } from 'express-rate-limit';
 import {
     getJobOffers,
     updateJobOfferStatus,
@@ -8,6 +7,7 @@ import {
     deleteJobOffer,
 } from '../controllers/jobOfferController.js';
 
+import { limit } from '../limit.ts';
 import { requireSession } from '../session.ts';
 
 const router = express.Router();
@@ -16,13 +16,8 @@ const router = express.Router();
 router.use(requireSession);
 
 // Chaque recherche compte dans les quotas des sites d'emploi.
-const collectLimit = rateLimit({
-    windowMs: 10 * 60 * 1000,
-    limit: 20,
-    keyGenerator: (req) => req.userId,
-    standardHeaders: true,
-    legacyHeaders: false,
-    message: { error: 'Trop de recherches. Réessayez dans quelques minutes.' }
+const collectLimit = limit('Trop de recherches. Réessayez dans quelques minutes.', {
+    windowMs: 10 * 60 * 1000, limit: 20, keyGenerator: (req) => req.userId
 });
 
 router.get('/', getJobOffers);

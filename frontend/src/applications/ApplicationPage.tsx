@@ -13,11 +13,10 @@ import ConfirmButton from '../ui/ConfirmButton';
 import Loaded from '../ui/Loaded';
 import Page from '../ui/Page';
 import Section from '../ui/Section';
-import { linkClass } from '../ui/link';
+import { adLink, linkClass } from '../ui/link';
 import StepChanger from './StepChanger';
 import Timeline from './Timeline';
 
-const webLink = (url: string | null) => (url && /^https?:\/\//i.test(url) ? url : null);
 
 const Details = ({ application }: { application: Application }) => {
   const { type, location, salary, jobUrl, contactName, contactEmail, contactPhone } = application;
@@ -25,7 +24,7 @@ const Details = ({ application }: { application: Application }) => {
     ['Type', type === 'stage' ? 'Stage ou alternance' : 'Emploi'],
     ['Lieu', location],
     ['Salaire', salary],
-    ['Annonce', webLink(jobUrl) && <a href={jobUrl!} target="_blank" rel="noreferrer" className={linkClass}>Ouvrir l'annonce</a>],
+    ['Annonce', adLink(jobUrl) && <a href={jobUrl!} target="_blank" rel="noreferrer" className={linkClass}>Ouvrir l'annonce</a>],
     ['Contact', contactName],
     ['E-mail', contactEmail && <a href={`mailto:${contactEmail}`} className={`${linkClass} break-all`}>{contactEmail}</a>],
     ['Téléphone', contactPhone && <a href={`tel:${contactPhone.replace(/[^\d+]/g, '')}`} className={linkClass}>{contactPhone}</a>],
