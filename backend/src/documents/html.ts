@@ -99,19 +99,19 @@ const double = (cv: CvContent) => {
     const { head, contact, summary, experiences, education, skills, languages, hobbies } = parts(cv);
     // Le parcours vient d'abord dans le texte : un logiciel de tri le lit avant la colonne de gauche.
     return page(`CV ${cv.name}`, 'sans', '15mm 16mm', `
-body{font:400 9.6pt/1.45 "CV Sans",sans-serif}
+body{font:400 10.5pt/1.42 "CV Sans",sans-serif}
 h1{font-size:31pt;font-weight:700;letter-spacing:-.03em;color:#11402f}
 .headline{font-size:13.5pt;font-weight:500;margin-top:1mm}
 header{padding-bottom:6mm;border-bottom:1.1mm solid #11402f}
 .columns{display:grid;grid-template-columns:51mm 1fr;column-gap:9mm;padding-top:6mm}
 main{grid-column:2;grid-row:1}
-aside{grid-column:1;grid-row:1;font-size:9.2pt}
+aside{grid-column:1;grid-row:1;font-size:9.6pt}
 section+section{margin-top:7mm}
-h2{font-size:12pt;font-weight:700;color:#11402f;margin-bottom:2mm}
-h3{font-size:10.6pt;font-weight:700}
+h2{font-size:12.5pt;font-weight:700;color:#11402f;margin-bottom:2mm}
+h3{font-size:11pt;font-weight:700}
 .entry+.entry{margin-top:4.5mm}
 .top{display:flex;justify-content:space-between;gap:6mm;margin-bottom:.8mm}
-.when{flex:none;font-size:9pt;line-height:1.6;color:#48574f}
+.when{flex:none;font-size:9.6pt;line-height:1.6;color:#48574f}
 .place{color:#48574f}
 .plain{list-style:none;padding:0}
 .plain li+li{margin-top:.9mm}`,
