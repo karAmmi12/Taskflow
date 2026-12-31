@@ -1,13 +1,15 @@
+import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { createRequire } from 'node:module';
-import { fillExample } from '../scripts/example-data.mjs';
+import { fileURLToPath } from 'node:url';
 
 const require = createRequire(new URL('../backend/package.json', import.meta.url));
 const pg = require('pg');
 const bcrypt = require('bcrypt');
 
+const DATABASE_URL = 'postgresql://taskflow_local:taskflow_local@127.0.0.1:55432/taskflow_e2e';
 const query = async (...args) => {
-    const client = new pg.Client('postgresql://taskflow_local:taskflow_local@127.0.0.1:55432/taskflow_e2e');
+    const client = new pg.Client(DATABASE_URL);
     await client.connect();
     try {
         return await client.query(...args);
@@ -37,12 +39,10 @@ export const addOffer = async (userId, title) => {
         VALUES ($1, $1, $2, 'Doctolib', $3, 'Adzuna', now(), now(), $1, $4)`, [id, title, `https://exemple.test/${id}`, userId]);
 };
 
-// Un compte rempli de la recherche fictive de scripts/example-data.mjs.
+// Un compte rempli de la recherche fictive de backend/src/demo/example.ts.
 export const example = async (page) => {
-    await signIn(page);
-    await fillExample(async (method, path, data) => {
-        const response = await page.request.fetch(`/api/${path}`, { method, data });
-        if (!response.ok()) throw new Error(`${path} : ${response.status()}`);
-        return response.json();
+    const { id } = await signIn(page);
+    execFileSync(process.execPath, ['scripts/fill-example.ts', id], {
+        cwd: fileURLToPath(new URL('../backend', import.meta.url)), env: { ...process.env, DATABASE_URL }
     });
 };

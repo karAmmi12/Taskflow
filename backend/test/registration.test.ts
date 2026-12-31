@@ -6,7 +6,7 @@ afterEach(() => vi.unstubAllEnvs());
 
 test.each([[undefined], ['false'], ['']])('les inscriptions sont fermées par défaut (REGISTRATION_OPEN=%s)', async (value) => {
     vi.stubEnv('REGISTRATION_OPEN', value);
-    expect((await api().get('/api/auth/config')).body).toEqual({ registrationOpen: false });
+    expect((await api().get('/api/auth/config')).body).toEqual({ registrationOpen: false, demoOpen: true });
     const response = await api().post('/api/auth/register')
         .send({ name: 'X', email: 'refuse@example.test', password: 'motdepasse-test' });
     expect(response.status).toBe(403);

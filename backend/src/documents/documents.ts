@@ -1,10 +1,10 @@
-import { unlink } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import type { GeneratedDocument } from '@prisma/client';
 import { InputError } from '../input.ts';
 import { getProfile } from '../profile.ts';
 import { prisma } from '../prisma.ts';
 import { newCv, newLetter, readCv, readLetter, type CvContent, type LetterContent } from './content.ts';
+import { removeFile } from './files.ts';
 import { cvHtml, letterHtml } from './html.ts';
 import { toPdf } from './pdf.ts';
 
@@ -64,14 +64,15 @@ export const updateDocument = async (userId: string, id: string, change: { title
 };
 
 // Un PDF d'avant 1.6 est un fichier ; les autres sont refaits depuis leur contenu.
-export const pdfOf = async (userId: string, id: string): Promise<{ title: string; file: string } | { title: string; pdf: Buffer }> => {
+// `demo` : la demande vient d'un espace de démonstration, dont les PDF sont limités.
+export const pdfOf = async (userId: string, id: string, demo = false): Promise<{ title: string; file: string } | { title: string; pdf: Buffer }> => {
     const document = await find(userId, id);
-    if (document.content) return { title: document.title, pdf: await toPdf(htmlOf(document)) };
+    if (document.content) return { title: document.title, pdf: await toPdf(htmlOf(document), demo ? userId : undefined) };
     return { title: document.title, file: resolve(document.filePath ?? '') };
 };
 
 export const deleteDocument = async (userId: string, id: string) => {
     const { filePath } = await find(userId, id);
     await prisma.generatedDocument.delete({ where: { id } });
-    if (filePath) await unlink(resolve(filePath)).catch((error) => console.error('Fichier déjà absent :', error.code));
+    if (filePath) await removeFile(filePath);
 };

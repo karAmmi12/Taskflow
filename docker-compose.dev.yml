@@ -37,6 +37,7 @@ services:
       NODE_ENV: ${NODE_ENV}
       PORT: ${BACKEND_PORT}
       REGISTRATION_OPEN: "true"
+      DEMO_OPEN: "true"
       CORS_ORIGINS: http://localhost:${FRONTEND_PORT}
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}?schema=public
       JWT_SECRET: ${JWT_SECRET}

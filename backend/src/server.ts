@@ -2,6 +2,7 @@
 import 'dotenv/config';
 import cron from 'node-cron';
 import app from './app.ts';
+import { deleteExpiredSpaces } from './demo/space.ts';
 import { collectDueAlerts } from './offers/collect.ts';
 import { prisma } from './prisma.ts';
 
@@ -15,18 +16,27 @@ const server = app.listen(port, process.env.HOST || '0.0.0.0', () => {
     console.log(`API démarrée sur le port ${port}`);
 });
 
+const every = (times: string, label: string, run: () => Promise<unknown>) => {
+    const safely = async () => {
+        try {
+            await run();
+        } catch (error) {
+            console.error(`${label} impossible :`, error);
+        }
+    };
+    return { job: cron.schedule(times, safely, { noOverlap: true }), safely };
+};
+
 // Chaque heure, les alertes arrivées à échéance selon leur fréquence.
-const schedule = cron.schedule('0 * * * *', async () => {
-    try {
-        await collectDueAlerts();
-    } catch (error) {
-        console.error('Collecte automatique impossible :', error);
-    }
-}, { noOverlap: true });
+const collecting = every('0 * * * *', 'Collecte automatique', () => collectDueAlerts());
+// Toutes les dix minutes, et au démarrage : des espaces ont pu expirer pendant un arrêt.
+const cleaning = every('*/10 * * * *', 'Effacement des démonstrations', () => deleteExpiredSpaces());
+cleaning.safely();
 
 for (const signal of ['SIGINT', 'SIGTERM']) {
     process.once(signal, () => {
-        schedule.stop();
+        collecting.job.stop();
+        cleaning.job.stop();
         server.close(() => prisma.$disconnect().finally(() => process.exit(0)));
         server.closeIdleConnections();
     });

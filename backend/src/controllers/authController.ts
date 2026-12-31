@@ -1,15 +1,16 @@
 import bcrypt from 'bcrypt';
 import type { Request, Response } from 'express';
-import { createAccount } from '../accounts.ts';
+import { createAccount, deleteAccount } from '../accounts.ts';
+import { demoOpen } from '../demo/space.ts';
 import { InputError } from '../input.ts';
 import { prisma } from '../prisma.ts';
-import { closeSession, openSession } from '../session.ts';
+import { closeSession, openSession, readSession } from '../session.ts';
 
 // Fermées tant que l'hébergeur ne les ouvre pas explicitement.
 const registrationOpen = () => process.env.REGISTRATION_OPEN === 'true';
 
 export const getConfig = (_req: Request, res: Response) => {
-    res.json({ registrationOpen: registrationOpen() });
+    res.json({ registrationOpen: registrationOpen(), demoOpen: demoOpen() });
 };
 
 export const register = async (req: Request, res: Response) => {
@@ -35,7 +36,10 @@ export const login = async (req: Request, res: Response) => {
     res.json({ message: 'Connexion réussie', user: { id: user.id, email: user.email, name: user.name } });
 };
 
-export const logout = (req: Request, res: Response) => {
+// Quitter une démonstration l'efface aussitôt : sans mot de passe, personne ne pourrait y revenir.
+export const logout = async (req: Request, res: Response) => {
+    const session = readSession(req);
+    if (session?.demo) await deleteAccount(session.userId);
     closeSession(req, res);
     res.json({ message: 'Déconnexion réussie' });
 };
@@ -43,7 +47,7 @@ export const logout = (req: Request, res: Response) => {
 export const getProfile = async (req: Request & { userId?: string }, res: Response) => {
     const user = await prisma.user.findUnique({
         where: { id: req.userId },
-        select: { id: true, email: true, name: true, createdAt: true, _count: { select: { tasks: true } } }
+        select: { id: true, email: true, name: true, createdAt: true, demoExpiresAt: true, _count: { select: { tasks: true } } }
     });
     if (!user) {
         res.status(404).json({ error: 'Utilisateur non trouvé' });

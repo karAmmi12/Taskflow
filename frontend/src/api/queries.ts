@@ -51,10 +51,11 @@ export const useDocument = (id: string) => useQuery({
   queryFn: () => api.get<OpenedDocument>(`documents/${id}`),
 });
 
-export const useRegistrationOpen = () => useQuery({
-  queryKey: ['registration'],
-  queryFn: async () => (await api.get<{ registrationOpen: boolean }>('auth/config')).registrationOpen,
-}).data; // Absent tant que l'API n'a pas répondu
+// Ce que l'hébergeur a ouvert. Absent tant que l'API n'a pas répondu.
+export const useAccess = () => useQuery({
+  queryKey: ['access'],
+  queryFn: () => api.get<{ registrationOpen: boolean; demoOpen: boolean }>('auth/config'),
+}).data;
 
 // `leave` quitte l'écran avant la relecture : après une suppression, il n'aurait plus rien à montrer.
 type Change = { path: string; leave?: () => void } & ({ method: 'post' | 'put'; body?: object } | { method: 'del' });

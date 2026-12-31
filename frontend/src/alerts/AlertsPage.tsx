@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import useSession from '../session/session';
 import { useAlerts, useChange } from '../api/queries';
 import type { Alert } from '../api/types';
 import { dayOf, relativeDay, today } from '../domain/days';
@@ -49,8 +50,14 @@ const Row = ({ alert }: { alert: Alert }) => {
 
 const AlertsPage = () => {
   const [adding, setAdding] = useState(false);
+  const demo = useSession((session) => Boolean(session.user?.demoExpiresAt));
   return (
     <>
+      {demo && (
+        <p className="mt-8 max-w-[60ch]">
+          Dans la démo, une recherche ne trouve que des offres inventées. Avec un vrai compte, elle interroge Adzuna et France Travail. Essayez « react » ou « python ».
+        </p>
+      )}
       <div className="mt-8">
         {adding ? <AlertForm onDone={() => setAdding(false)} /> : <Button onClick={() => setAdding(true)}>Créer une alerte</Button>}
       </div>

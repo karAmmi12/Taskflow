@@ -134,6 +134,8 @@ Les alertes actives sont relancées chaque heure quand leur fréquence l'exige. 
 
 ## Comptes
 
+La démo publique est fermée, sauf avec `DEMO_OPEN=true` : la page de connexion propose alors « Essayer ». Chaque espace est fictif et s'efface après 24 h.
+
 Les inscriptions sont fermées, sauf avec `REGISTRATION_OPEN=true`. Pour créer un compte malgré tout :
 
 ```bash

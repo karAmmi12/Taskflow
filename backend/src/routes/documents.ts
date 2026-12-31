@@ -1,6 +1,7 @@
 import express from 'express';
 import { createDocument, deleteDocument, listDocuments, openDocument, pdfOf, updateDocument, type DocumentType } from '../documents/documents.ts';
 import { CV_TEMPLATES } from '../documents/html.ts';
+import { demoPdfLimits } from '../demo/limits.ts';
 import { handler } from '../handler.ts';
 import { InputError, oneOf, optionalText, readInput, requiredText } from '../input.ts';
 import { requireSession } from '../session.ts';
@@ -28,8 +29,8 @@ router.put('/:id', handler(async (req, res) => {
     res.json(await updateDocument(req.userId, req.params.id, change, req.body?.content));
 }));
 
-router.get('/:id/pdf', handler(async (req, res) => {
-    const result = await pdfOf(req.userId, req.params.id);
+router.get('/:id/pdf', demoPdfLimits, handler(async (req, res) => {
+    const result = await pdfOf(req.userId, req.params.id, req.demo);
     if ('pdf' in result) {
         res.attachment(`${result.title}.pdf`).type('pdf').send(result.pdf);
         return;

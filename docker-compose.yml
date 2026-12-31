@@ -37,6 +37,7 @@ services:
       NODE_ENV: production
       PORT: ${BACKEND_PORT}
       REGISTRATION_OPEN: ${REGISTRATION_OPEN:-false}
+      DEMO_OPEN: ${DEMO_OPEN:-false}
       CORS_ORIGINS: ${CORS_ORIGINS:-}
       TRUST_PROXY: 1 # nginx
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}?schema=public

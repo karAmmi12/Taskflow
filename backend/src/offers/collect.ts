@@ -94,8 +94,14 @@ const save = async (alert: JobAlert, found: (Offer & { source: string })[]) => {
     return count;
 };
 
+// Un espace de démonstration ne voit que les offres inventées, quelles que soient les sources du serveur.
+const allowed = async ({ userId }: JobAlert, sources: Source[]) => {
+    const user = await prisma.user.findUnique({ where: { id: userId }, select: { demoExpiresAt: true } });
+    return user?.demoExpiresAt ? [memorySource()] : sources;
+};
+
 export const collectOffers = async (alert: JobAlert, sources: Source[] = getSources()): Promise<Report> => {
-    const answers = await Promise.all(sources.map((source) => ask(source, alert)));
+    const answers = await Promise.all((await allowed(alert, sources)).map((source) => ask(source, alert)));
     const found = answers.flatMap(({ offers, report }) =>
         offers.filter((offer) => rightContract(alert, offer)).map((offer) => ({ ...offer, source: report.source })));
 
@@ -120,7 +126,7 @@ const isDue = ({ lastCheck, frequency }: JobAlert) =>
 // Alertes actives arrivées à échéance. Une alerte en échec reste due et sera retentée au passage suivant.
 export const collectDueAlerts = async (sources: Source[] = getSources()) => {
     if (sources.length === 0) return 0;
-    const due = (await prisma.jobAlert.findMany({ where: { active: true } })).filter(isDue);
+    const due = (await prisma.jobAlert.findMany({ where: { active: true, user: { demoExpiresAt: null } } })).filter(isDue);
     for (const alert of due) {
         try {
             await collectOffers(alert, sources);

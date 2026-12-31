@@ -21,6 +21,9 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  // Rempli pour un espace de démonstration : le compte et tout ce qu'il contient sont effacés à cette date.
+  demoExpiresAt DateTime?
+
   tasks        Task[]
   applications Application[]
   jobAlerts    JobAlert[]
@@ -28,6 +31,7 @@ model User {
   profile      UserProfile?
   documents    GeneratedDocument[]
 
+  @@index([demoExpiresAt])
   @@map("users")
 }
 

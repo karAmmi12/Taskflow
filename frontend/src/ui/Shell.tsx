@@ -2,7 +2,9 @@ import { LogOut, Moon, Settings, Sun } from 'lucide-react';
 import { useLayoutEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigationType } from 'react-router-dom';
 import { APP_NAME } from '../brand';
+import { dayOf, relativeDay, today } from '../domain/days';
 import useSession from '../session/session';
+import ConfirmButton from './ConfirmButton';
 import { useTheme } from './theme';
 
 const ENTRIES = [
@@ -12,6 +14,17 @@ const ENTRIES = [
 ];
 
 const iconButton = 'grid size-11 cursor-pointer place-items-center rounded-md text-soft hover:text-ink';
+
+const clock = new Intl.DateTimeFormat('fr-FR', { hour: 'numeric', minute: '2-digit' });
+
+const DemoNotice = ({ until, onLeave }: { until: string; onLeave: () => void }) => (
+  <aside aria-label="Démonstration" className="border-b border-line">
+    <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-8 px-5 py-1 sm:px-8">
+      <p className="py-1.5">Démonstration : tout est inventé, et sera effacé {relativeDay(dayOf(until), today())} à {clock.format(new Date(until)).replace(':', ' h ')}.</p>
+      <ConfirmButton label="Quitter la démo" question="Vos essais seront effacés tout de suite." keep="Rester" onConfirm={onLeave} />
+    </div>
+  </aside>
+);
 
 const Shell = () => {
   const { pathname } = useLocation();
@@ -26,6 +39,8 @@ const Shell = () => {
   const { user, logout } = useSession();
   const { dark, toggle } = useTheme();
   const [error, setError] = useState<string>();
+  const leave = async () => setError((await logout()).error);
+  const demoUntil = user?.demoExpiresAt;
   const themeLabel = dark ? 'Passer en mode clair' : 'Passer en mode sombre';
 
   return (
@@ -33,6 +48,7 @@ const Shell = () => {
       <a href="#contenu" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-20 focus:bg-paper focus:p-3">
         Aller au contenu
       </a>
+      {demoUntil && <DemoNotice until={demoUntil} onLeave={leave} />}
       <header className="mx-auto flex max-w-6xl items-center gap-8 px-5 pt-4 sm:px-8 sm:pt-6">
         <Link to="/" className="text-lg font-extrabold tracking-tight">{APP_NAME}</Link>
         {/* En bas de l'écran sur mobile, à portée de pouce. */}
@@ -52,21 +68,17 @@ const Shell = () => {
             </NavLink>
           ))}
         </nav>
-        <div className="ml-auto flex items-center">
+        <div className="-mr-3 ml-auto flex items-center">
           <span className="mr-2 hidden text-soft md:inline">{user?.name}</span>
           <button type="button" className={iconButton} onClick={toggle} aria-label={themeLabel} title={themeLabel}>
             {dark ? <Sun size={20} aria-hidden /> : <Moon size={20} aria-hidden />}
           </button>
           <Link to="/reglages" className={iconButton} aria-label="Réglages" title="Réglages"><Settings size={20} aria-hidden /></Link>
-          <button
-            type="button"
-            className={`${iconButton} -mr-3`}
-            onClick={async () => setError((await logout()).error)}
-            aria-label="Se déconnecter"
-            title="Se déconnecter"
-          >
-            <LogOut size={20} aria-hidden />
-          </button>
+          {!demoUntil && (
+            <button type="button" className={iconButton} onClick={leave} aria-label="Se déconnecter" title="Se déconnecter">
+              <LogOut size={20} aria-hidden />
+            </button>
+          )}
         </div>
       </header>
       {error && <p role="alert" className="mx-auto max-w-6xl px-5 sm:px-8">Déconnexion impossible. {error}</p>}
