@@ -51,8 +51,6 @@ test('les candidatures deviennent des étapes datées, sans date inventée', asy
         'step sent 2026-03-02 exact true', 'step rejected  unknown true', 'interview  2026-03-20 exact false'
     ]);
     expect(await query(DB, 'SELECT step::text FROM "Application" WHERE id = $1', ['acceptee'])).toEqual([{ step: 'accepted' }]);
-    // Les anciennes colonnes restent là pour vérification.
-    expect(await query(DB, 'SELECT status FROM "Application" WHERE id = $1', ['envoyee'])).toEqual([{ status: 'applied' }]);
 });
 
 test('chaque offre choisie mène à une seule candidature, les autres restent à trier', async () => {

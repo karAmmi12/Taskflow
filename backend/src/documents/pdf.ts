@@ -19,6 +19,8 @@ const ENV = Object.fromEntries(['PATH', 'HOME', 'TMPDIR', 'LANG', 'FONTCONFIG_PA
 const print = async (html: string) => {
     const browser = await chromium.launch({
         executablePath: process.env.CHROMIUM_PATH || undefined, timeout: TIME_LIMIT, env: ENV,
+        // Sans bac à sable possible, Chromium refuse de démarrer : pas de PDF, plutôt qu'un PDF sans protection.
+        chromiumSandbox: true,
         args: ['--host-resolver-rules=MAP * ~NOTFOUND']
     });
     // Fermer le navigateur fait échouer l'étape en cours, quelle qu'elle soit.

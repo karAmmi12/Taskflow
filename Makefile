@@ -1,7 +1,7 @@
 include .env
 export
 
-.PHONY: help setup dev prod stop clean logs validate-env migrate db-reset
+.PHONY: help setup dev stop clean logs validate-env migrate db-reset
 
 help: ## Afficher l'aide
 	@echo "TaskFlow - Commandes disponibles:"
@@ -15,9 +15,6 @@ validate-env: ## Valider les variables d'environnement
 
 dev: ## Démarrer en mode développement
 	@./scripts/dev.sh
-
-prod: ## Démarrer en mode production
-	@./scripts/prod.sh
 
 stop: ## Arrêter tous les services
 	@./scripts/stop.sh

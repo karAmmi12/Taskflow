@@ -1,235 +1,84 @@
-# TaskFlow avec Docker
+# Mettre en production
 
-## Prérequis
+Trois services : `web` (Caddy : HTTPS, interface), `api` et `db`. Seuls les ports 80 et 443 sont ouverts.
 
-- Docker
-- Docker Compose
-- Make (optionnel)
+## 1. Préparer le serveur
 
-## Installation et Configuration
+- Debian 13, 2 Go de mémoire, 20 Go de disque.
+- [Docker, depuis son dépôt officiel](https://docs.docker.com/engine/install/debian/), avec le greffon Compose.
+- Connexion SSH par clé seulement ; pare-feu de l'hébergeur ouvert sur 22, 80 et 443.
+- Sauvegardes et instantanés automatiques de l'hébergeur **désactivés** : voir « Sauvegardes ».
+- Chez le gestionnaire du domaine, un enregistrement `A` vers l'adresse IPv4. Pas d'enregistrement `AAAA` : en IPv6, Docker montrerait tous les visiteurs sous la même adresse et les limites de débit seraient partagées.
 
-### 1. Configuration initiale
-```bash
-# Donner les permissions aux scripts
-chmod +x scripts/*.sh
-
-# Configuration automatique
-make setup
-```
-
-### 2. Démarrage en développement
-```bash
-# Avec les scripts
-./scripts/dev.sh
-
-# Ou avec Make
-make dev
-```
-
-### 3. Démarrage en production
-```bash
-# Avec les scripts
-./scripts/prod.sh
-
-# Ou avec Make
-make prod
-```
-
-## URLs d'accès
-
-### Mode Développement
-- Frontend: http://localhost:5173
-- Backend: http://localhost:5000
-- PostgreSQL: localhost:5432
-
-### Mode Production
-- Application: http://localhost:8080
-- Backend: http://localhost:5000
-- PostgreSQL: localhost:5432
-
-## Commandes utiles
-
-### Gestion des services
-```bash
-# Arrêter tous les services
-make stop
-
-# Nettoyer containers et volumes
-make clean
-
-# Voir les logs
-make logs          # Production
-make logs-dev      # Développement
-
-# Voir l'état des containers
-make ps            # Production
-make ps-dev        # Développement
-
-# Redémarrer les services
-make restart       # Production
-make restart-dev   # Développement
-```
-
-### Base de données
-```bash
-# Exécuter les migrations
-make migrate       # Production
-make migrate-dev   # Développement
-
-# Accéder au shell PostgreSQL
-make shell-db      # Production
-make shell-db-dev  # Développement
-
-# Réinitialiser la base de données (⚠️ SUPPRIME TOUTES LES DONNÉES)
-make db-reset      # Production
-make db-reset-dev  # Développement
-```
-
-### Développement et debugging
-```bash
-# Accéder au shell du backend
-make shell-backend     # Production
-make shell-backend-dev # Développement
-
-# Reconstruire les images sans cache
-make build         # Production
-make build-dev     # Développement
-
-# Valider les variables d'environnement
-make validate-env
-```
-
-## Structure des volumes
-
-### Développement local et tests
-
-Il faut Docker et Node 24 (`nvm use`). La base tourne dans Docker sur le port 55432, séparée de tout autre PostgreSQL de la machine.
+## 2. Installer
 
 ```bash
-npm run setup      # une fois : dépendances et navigateur de test
-npm run dev        # interface sur http://127.0.0.1:5173, API sur le port 5050
-npm test           # API, migrations, sauvegarde et restauration
-npm run test:e2e   # parcours dans un vrai navigateur
+git clone <adresse du dépôt> /opt/taskflow
+cd /opt/taskflow
+scripts/new-env.sh <domaine>   # crée .env, avec des secrets tirés au hasard
+scripts/update.sh
 ```
 
-## Compte d'exemple
+Les clés des sites d'offres sont facultatives et se mettent dans `.env`, directement sur le serveur.
 
-Une fois l'app lancée avec `npm run dev`, dans un autre terminal :
+Créer son compte, les inscriptions étant fermées (le mot de passe est demandé, sans s'afficher) :
 
 ```bash
-npm run example
+docker compose exec api node scripts/create-user.ts <e-mail> <nom>
 ```
 
-La commande crée un compte local rempli de candidatures fictives et affiche ses identifiants.
-
-## Offres d'emploi
-
-En local, `npm run dev` propose des offres fictives, sans réseau. Pour interroger les vrais sites, mettre les clés Adzuna et France Travail dans `backend/.env`, puis :
+## 3. Vérifier, puis ouvrir la démo
 
 ```bash
-OFFER_SOURCE=real npm run dev
+docker compose exec -T api node --input-type=module - < e2e-production/renderer.mjs
 ```
 
-Les alertes actives sont relancées chaque heure quand leur fréquence l'exige. Une source en panne est affichée sur l'alerte et retentée. Le lieu d'une alerte est envoyé à `geo.api.gouv.fr` pour trouver son code officiel.
+La réponse doit contenir `"isolated":true`, et `filters` doit dépasser `own` : le moteur de PDF est bien dans son bac à sable **sur ce serveur**. S'il ne peut pas l'être, Chromium refuse de démarrer et aucun PDF n'est créé.
 
-## Comptes
-
-La démo publique est fermée, sauf avec `DEMO_OPEN=true` : la page de connexion propose alors « Essayer ». Chaque espace est fictif et s'efface après 24 h.
-
-Les inscriptions sont fermées, sauf avec `REGISTRATION_OPEN=true`. Pour créer un compte malgré tout :
+Vérifier aussi le site en HTTPS et un PDF depuis son compte. Alors seulement, mettre `DEMO_OPEN=true` dans `.env`, puis :
 
 ```bash
-docker compose exec backend npm run user:create -- <email> <nom>
+docker compose up -d --wait
 ```
 
-## Migrations
-
-Le démarrage applique les migrations avec `npm run db:migrate`. `prisma db push` n'est plus utilisé.
-
-Une base créée avant décembre 2026 n'a pas d'historique complet : le démarrage s'arrête alors sans rien modifier. Il faut la sauvegarder, puis lancer une seule fois `npm run db:baseline` dans le dossier `backend`. Cette commande compare le schéma réel au schéma attendu et ne modifie aucune donnée.
-
-## Sauvegarde et restauration
+## Mettre à jour
 
 ```bash
-scripts/backup.sh                                          # vers ~/taskflow-backups
-scripts/restore.sh <sauvegarde> <nouvelle_base> <nouveau_dossier>
+scripts/update.sh              # dernière version de main
+scripts/update.sh <version>    # une version précise
 ```
 
-La restauration crée toujours une nouvelle base et un nouveau dossier ; elle n'écrase rien. Les sauvegardes contiennent des données personnelles : ne pas les mettre dans Git.
+Le script construit pendant que le site reste en ligne, arrête l'API, sauvegarde, migre et vérifie. Si la nouvelle version ne démarre pas, il restaure la sauvegarde dans une nouvelle base et relance la version d'avant. Les espaces de démonstration ouverts à ce moment-là sont alors perdus. La base abîmée reste en place pour comprendre.
 
-## Développement avec Docker
-- Code source monté en volumes pour hot-reload
-- Base de données persistante : `taskflow_postgres_dev_data`
+## Sauvegardes
 
-### Production
-- Images optimisées
-- Base de données persistante : `taskflow_postgres_data`
+**Règle : une sauvegarde ne contient jamais de données de démonstration.** Un visiteur se voit promettre un effacement après 24 h ; une copie le contredirait. `scripts/backup.sh` retire donc ces espaces, et c'est la seule façon de sauvegarder. Les instantanés de l'hébergeur copient tout le disque, démonstrations comprises : ils restent désactivés.
 
-## Dépannage
+Chaque nuit, en gardant 14 jours (`crontab -e`) :
 
-### 1. Problèmes de permissions
+```
+0 4 * * * cd /opt/taskflow && KEEP_DAYS=14 scripts/backup.sh >> /var/log/taskflow-backup.log 2>&1
+```
+
+Une sauvegarde qui reste sur le serveur disparaît avec lui. La copier ailleurs, par exemple depuis son ordinateur :
+
 ```bash
-# Donner les permissions aux scripts
-chmod +x scripts/*.sh
+rsync -a <serveur>:taskflow-backups/ ~/taskflow-backups/
 ```
 
-### 2. Port déjà utilisé
+Ces fichiers contiennent des données personnelles : jamais dans Git. Pour restaurer, toujours dans une base nouvelle :
+
 ```bash
-# Vérifier les ports utilisés
-netstat -tulpn | grep -E ':(5000|5173|5432)'
-
-# Modifier les ports dans .env si nécessaire
+scripts/restore.sh <sauvegarde> taskflow_restauree
+# puis, dans .env : DB_NAME=taskflow_restauree
+docker compose up -d --wait
 ```
 
-### 3. Problèmes de base de données
+## Dépanner
+
 ```bash
-# Vérifier l'état de la base
-make shell-db
-
-# En cas de corruption, réinitialiser
-make db-reset
+docker compose ps
+docker compose logs --tail 100 api
 ```
 
-### 4. Images corrompues
-```bash
-# Reconstruire complètement
-make clean
-make build
-```
-
-### 5. Problèmes de réseau Docker
-```bash
-# Nettoyer les réseaux Docker
-docker network prune
-
-# Redémarrer Docker (sur certains systèmes)
-sudo systemctl restart docker
-```
-
-## Variables d'environnement importantes
-
-Consultez le fichier `.env.example` pour voir toutes les variables configurables :
-
-- `BACKEND_PORT` : Port du backend (défaut: 5000)
-- `FRONTEND_PORT` : Port du frontend en dev (défaut: 5173)
-- `POSTGRES_PASSWORD` : Mot de passe de la base de données
-- `JWT_SECRET` : Secret pour l'authentification JWT
-
-## Développement
-
-Pour développer efficacement :
-
-1. Utilisez le mode développement : `make dev`
-2. Les modifications de code sont reflétées automatiquement
-3. Utilisez `make logs-dev` pour surveiller les logs
-4. Accédez au shell avec `make shell-backend-dev` si nécessaire
-
-## Production
-
-Pour déployer en production :
-
-1. Configurez toutes les variables d'environnement
-2. Utilisez des mots de passe sécurisés
-3. Lancez avec `make prod`
-4. Surveillez avec `make logs`
-5. Sauvegardez régulièrement la base de données
+Une base créée avant décembre 2026 n'a pas d'historique de migrations : le démarrage s'arrête sans rien modifier. La sauvegarder, puis lancer une fois `docker compose run --rm api node scripts/baseline.js`.

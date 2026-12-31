@@ -51,8 +51,8 @@ const planned = (events: ApplicationEvent[], kind: EventKind) => last(events, (e
 const sending = <E extends { step: Step | null }>(events: E[]) =>
     events.slice(events.findLastIndex((e) => e.step !== null && EARLY.includes(e.step)) + 1).find((e) => e.step === 'sent');
 
-// Ce que voit l'interface. Les anciennes colonnes n'en font pas partie.
-const present = ({ status, applicationDate, interviewDate, followUpDate, events, ...application }: Loaded) => {
+// Ce que voit l'interface.
+const present = ({ events, ...application }: Loaded) => {
     const sent = sending(events);
     return {
         ...application,
