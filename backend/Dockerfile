@@ -1,35 +1,17 @@
-FROM node:24-alpine
-
-# Installer UNIQUEMENT LaTeX de base avec polices essentielles
-RUN apk add --no-cache \
-    texlive \
-    texlive-full \
-    texmf-dist \
-    texmf-dist-latexextra \
-    texmf-dist-fontsextra \
-    fontconfig \
-    && rm -rf /var/cache/apk/*
-
-# Variables LaTeX simplifiées
-ENV TEXMFCACHE=/app/texmf-cache
+FROM node:24-slim
 
 WORKDIR /app
+ENV PLAYWRIGHT_BROWSERS_PATH=/opt/chromium
 
-# Créer le cache LaTeX dans l'app
-RUN mkdir -p /app/texmf-cache && chmod 777 /app/texmf-cache
+RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates && rm -rf /var/lib/apt/lists/*
 
-# Copier les dépendances
 COPY package*.json ./
 COPY prisma ./prisma/
+RUN npm ci --omit=dev && npx prisma generate
 
-# Installer et générer Prisma
-RUN npm install --production
-RUN npx prisma generate
+# Chromium sans affichage, pour les PDF ; sa version suit playwright-core.
+RUN npx playwright-core install --with-deps --only-shell chromium && rm -rf /var/lib/apt/lists/*
 
-# Créer le dossier documents
-RUN mkdir -p ./storage/documents && chmod 755 ./storage/documents
-
-# Copier le code source
 COPY . .
 
 EXPOSE 5000

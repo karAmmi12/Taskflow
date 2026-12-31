@@ -15,7 +15,6 @@ export default defineConfig({
             OFFER_SOURCE: 'memory',
             ADZUNA_APP_ID: '', ADZUNA_APP_KEY: '',
             FRANCE_TRAVAIL_CLIENT_ID: '', FRANCE_TRAVAIL_CLIENT_SECRET: '',
-            HUGGINGFACE_API_KEY: ''
         }
     }
 });

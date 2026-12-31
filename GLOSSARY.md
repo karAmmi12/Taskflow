@@ -21,3 +21,6 @@ Les mots du projet, avec leur nom dans le code.
 | **Fil** | Une candidature en cours, dessinée sur l'axe des jours. | `Thread` |
 | **Tâche** | Une chose à faire, rattachée à une candidature ou libre. | `Task` |
 | **Type** | Stage ou emploi. À ne pas confondre avec l'étape, `step` dans le code. | `type` |
+| **Profil** | Le parcours de l'utilisateur, une seule fois. Chaque élément y garde le même identifiant. | `UserProfile`, `src/profile.ts` |
+| **Document** | Un CV ou une lettre : un contenu enregistré, copié du profil puis modifiable à part. | `GeneratedDocument`, `src/documents/content.ts` |
+| **Modèle** | La mise en page d'un CV, à une ou deux colonnes. L'aperçu et le PDF viennent du même HTML. | `src/documents/html.ts` |

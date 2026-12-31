@@ -104,3 +104,24 @@ test('un ancien statut inconnu arrête tout sans rien modifier', async () => {
     expect(await query(DB, `SELECT to_regclass('"ApplicationEvent"')::text AS name`)).toEqual([{ name: null }]);
     expect(await query(DB, 'SELECT status FROM "Application"')).toEqual([{ status: 'en_attente' }]);
 });
+
+test('le profil reçoit ses identifiants et les anciens documents gardent leur fichier', async () => {
+    await query(DB, `INSERT INTO "UserProfile" (id, "userId", experiences, languages, skills, "updatedAt") VALUES
+        ('p1', 'u1', ARRAY['{"title":"Un","company":"A"}', '{"title":"Deux"}']::jsonb[], ARRAY['{"language":"Anglais"}']::jsonb[], ARRAY['React', 'Node.js'], now()),
+        ('p2', 'u2', '{}', '{}', '{}', now())`);
+    await query(DB, `INSERT INTO "GeneratedDocument" (id, type, filename, "filePath", "latexSource", template, "userId", "userProfileId", "updatedAt")
+        VALUES ('d1', 'cv', 'CV_A.pdf', '/app/storage/documents/CV_A.pdf', 'source', 'modern', 'u1', 'p1', now())`);
+    const result = migrate();
+    expect(result.status, result.output).toBe(0);
+
+    const [first, second] = await query(DB, 'SELECT experiences, education, languages, skills FROM "UserProfile" ORDER BY id');
+    const id = expect.stringMatching(/^[0-9a-f-]{36}$/);
+    expect(first).toEqual({
+        experiences: [{ id, title: 'Un', company: 'A' }, { id, title: 'Deux' }], education: [],
+        languages: [{ id, language: 'Anglais' }], skills: [{ id, name: 'React' }, { id, name: 'Node.js' }]
+    });
+    expect(first.experiences[0].id).not.toBe(first.experiences[1].id);
+    expect(second).toEqual({ experiences: [], education: [], languages: [], skills: [] });
+    expect(await query(DB, 'SELECT title, "filePath", "latexSource", content FROM "GeneratedDocument"'))
+        .toEqual([{ title: 'CV_A', filePath: '/app/storage/documents/CV_A.pdf', latexSource: 'source', content: null }]);
+});
